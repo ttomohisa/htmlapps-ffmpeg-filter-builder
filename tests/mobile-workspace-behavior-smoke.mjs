@@ -88,7 +88,7 @@ function harness({mobile = true} = {}) {
     line('function selectNode('),
     block('function syncGraphSizeButton()', 'function toggleGraphSize()'),
     block("const MOBILE_GRAPH_MEDIA=", 'function startTouchPinch()'),
-    block('const TOOLBAR_POPOVERS=', "$('#versionBadge').textContent="),
+    block('const TOOLBAR_POPOVERS=', "$('#isolationValue').textContent="),
     block("$('#nodeLayer').addEventListener('click'", "$('#edgeLayer').addEventListener('pointerdown'"),
     ...['mobileDisconnectAction', 'mobileRecipeButton', 'mobileMoreButton', 'mobileAddButton',
       'mobileInspectorDoneButton', 'mobilePaletteDoneButton', 'mobilePopoverBackdrop', 'mobileSheetBackdrop']

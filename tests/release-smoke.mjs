@@ -23,7 +23,7 @@ for (const variant of ['single-thread', 'multi-thread']) {
   assert.match(runtime.variants[variant].sha256, /^[a-f0-9]{64}$/, `${variant} runtime SHA-256 is invalid.`);
 }
 
-assert.ok(source.includes('<span class="version-badge" id="versionBadge">v1.2.4</span>'), 'Release version badge missing.');
+assert.ok(source.includes('<div class="footer-meta"><span>v<!--BK:VERSION--></span>'), 'Footer must use the version from app.config.json.');
 assert.ok(source.includes("connect-src 'none'"), 'CSP runtime network block missing.');
 assert.ok(!/<script[^>]+src\s*=\s*["']https?:\/\//i.test(source), 'External runtime script URL detected.');
 assert.ok(!/<link[^>]+href\s*=\s*["']https?:\/\//i.test(source), 'External runtime stylesheet URL detected.');

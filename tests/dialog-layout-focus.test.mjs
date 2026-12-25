@@ -29,12 +29,13 @@ test('CSS contract: native modals alone lock root and body scrolling', () => {
   assert.match(rule('.dialog-body'), /overflow:\s*auto/);
 });
 
-test('CSS contract: narrow title and version wrap without shrinking header actions', () => {
+test('CSS contract: narrow title wraps without shrinking header actions', () => {
   const narrow = block('@media (max-width: 520px)', '/* APP: FFmpeg');
   assert.match(rule('.brand-name', narrow), /flex-wrap:\s*wrap/);
   assert.match(rule('.brand-name', narrow), /white-space:\s*normal/);
   assert.match(rule('.brand-name', narrow), /overflow:\s*visible/);
-  assert.match(rule('.version-badge', narrow), /flex:\s*0 0 auto/);
+  assert.doesNotMatch(block('<header', '</header>'), /version-badge|versionBadge|BK:VERSION/);
+  assert.match(source, /@media\(max-width:820px\)\{\[data-bk-footer\]\{display:none!important\}/);
   assert.match(rule('.header-actions'), /flex-shrink:\s*0/);
 });
 
@@ -117,7 +118,7 @@ function harness({mobile = true, reference = false} = {}) {
   const confirmCode=reference?fs.readFileSync(process.argv[3] || new URL('../components/confirm-dialog.html',import.meta.url),'utf8').match(/<script>([\s\S]*?)<\/script>/)[1]:block("const dialog=document.getElementById('appConfirmDialog')", 'window.AppConfirm=Object.freeze({ask});')+'window.AppConfirm=Object.freeze({ask});';
   vm.runInContext(confirmCode,ctx);
   ctx.AppConfirm=window.AppConfirm;
-  vm.runInContext(block("const MOBILE_GRAPH_MEDIA=", 'function startTouchPinch()')+block('const TOOLBAR_POPOVERS=', "$('#versionBadge').textContent="),ctx);
+  vm.runInContext(block("const MOBILE_GRAPH_MEDIA=", 'function startTouchPinch()')+block('const TOOLBAR_POPOVERS=', "$('#isolationValue').textContent="),ctx);
   for (const id of ['closePaletteButton','mobilePaletteDoneButton','closeInspectorButton','mobileInspectorDoneButton','mobileAddButton','mobileMoreButton','mobileSheetBackdrop']) vm.runInContext(statement(`$('#${id}').addEventListener`),ctx);
   vm.runInContext(statement("$('#undoButton').addEventListener"),ctx);
   vm.runInContext(block('function exportGraphProject()', 'async function importGraphProject(')+statement('async function importGraphProject(')+block("$('#saveGraphButton').addEventListener", "$('#relinkInputsButton').addEventListener")+statement('function updateHistoryButtons()'),ctx);

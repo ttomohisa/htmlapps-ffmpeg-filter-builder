@@ -29,12 +29,32 @@ if (!workflow.includes('Prepare GitHub Pages site')) fail('Pages workflow does n
 if (!workflow.includes('path: pages-dist')) fail('Pages workflow does not deploy pages-dist');
 if (!workflow.includes('pages-deployment-smoke.mjs')) fail('Pages workflow does not verify the staged site');
 
+// Only escaped, non-executable text of the complete original notice is exempt.
+function withoutNotice(html) {
+  const expected = read('THIRD_PARTY_NOTICES.md').trim().replace(/\r\n/g, '\n');
+  const entities = {amp:'&', lt:'<', gt:'>', quot:'"', apos:"'"};
+  let found = false;
+  const content = html.replace(/\r\n/g, '\n').replace(/<pre>([^<]*)<\/pre>/g, (block, text) => {
+    const decoded = text.replace(/&(amp|lt|gt|quot|apos|#\d+);/g,
+      (_, key) => key.startsWith('#') ? String.fromCodePoint(Number(key.slice(1))) : entities[key]);
+    if (found || decoded !== expected) return block;
+    found = true;
+    return '';
+  });
+  if (!found) fail('Missing full third-party notice');
+  return content;
+}
+
 if (fs.existsSync('pages-dist')) {
   const st = read('pages-dist/index.html');
   const mt = read('pages-dist/mt/index.html');
   const sw = read('pages-dist/mt/coi-serviceworker.js');
   if (!st.includes('const RUNTIME_VARIANT = "single-thread";')) fail('Pages root is not the ST build');
-  if (st.includes('coi-serviceworker.js')) fail('Pages root must not load the COI service worker');
+  if (withoutNotice(st).includes('coi-serviceworker.js')) fail('Pages root must not load the COI service worker');
+  if (withoutNotice(read('dist/index.mt.html')).includes('coi-serviceworker.js')) fail('Standalone MT must not use a service worker');
+  if (withoutNotice(mt).split('coi-serviceworker.js').length !== 2) fail('Pages MT must have exactly one COI fallback');
+  const injection = '<pre><script src="./coi-serviceworker.js"></script></pre>';
+  if (!withoutNotice(st + injection).includes(injection)) fail('Executable worker references must remain visible to checks');
   if (!mt.includes('const RUNTIME_VARIANT = "multi-thread";')) fail('Pages /mt/ is not the MT build');
   if (!mt.includes('if (window.crossOriginIsolated === false)')) fail('Pages /mt/ does not conditionally load the COI fallback');
   if (!mt.includes('coiScript.src = "./coi-serviceworker.js"')) fail('Pages /mt/ does not reference the COI service worker fallback');

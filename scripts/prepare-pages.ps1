@@ -58,7 +58,18 @@ $loader = @'
   </script>
 '@
 if (-not $mtHtml.Contains("</head>")) { throw "dist/index.mt.html does not contain </head>." }
-if ($mtHtml.Contains("coi-serviceworker.js")) { throw "dist/index.mt.html must remain standalone and must not reference coi-serviceworker.js." }
+# The escaped notice names the vendored file. Exclude just that exact text
+# block, while checking the rest of both standalone artifacts for references.
+$notice = [IO.File]::ReadAllText((Join-Path $Root 'THIRD_PARTY_NOTICES.md'), [Text.Encoding]::UTF8).Trim().Replace("`r`n", "`n")
+$noticeBlock = '<pre>' + [Net.WebUtility]::HtmlEncode($notice) + '</pre>'
+foreach ($artifact in @($stSource, $mtSource)) {
+  $document = [IO.File]::ReadAllText($artifact, [Text.Encoding]::UTF8).Replace("`r`n", "`n")
+  $index = $document.IndexOf($noticeBlock, [StringComparison]::Ordinal)
+  if ($index -lt 0) { throw "Missing bundled third-party notice in $artifact." }
+  if ($document.Remove($index, $noticeBlock.Length).Contains('coi-serviceworker.js')) {
+    throw "$artifact must remain standalone and must not reference coi-serviceworker.js outside its notice."
+  }
+}
 $mtPagesHtml = $mtHtml.Replace("</head>", $loader + "`r`n</head>")
 [System.IO.File]::WriteAllText((Join-Path $MtPages "index.html"), $mtPagesHtml, (New-Object System.Text.UTF8Encoding($false)))
 

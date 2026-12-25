@@ -27,7 +27,7 @@ for (const variant of ['single-thread', 'multi-thread']) {
 }
 
 for (const marker of [
-  '<span class="version-badge" id="versionBadge">v1.2.4</span>',
+  '<div class="footer-meta"><span>v<!--BK:VERSION--></span>',
   "connect-src 'none'",
   'GRAPH_SCHEMA_VERSION=4',
   'function inspectMp4Tracks',
