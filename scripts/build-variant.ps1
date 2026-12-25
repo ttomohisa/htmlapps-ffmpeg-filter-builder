@@ -138,6 +138,7 @@ $manifest = [ordered]@{
 $appIconBytes = [System.IO.File]::ReadAllBytes($AppIconPath)
 $appIconDataUri = "data:image/svg+xml;base64," + [Convert]::ToBase64String($appIconBytes)
 $template = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
+$template = & (Join-Path $Root 'scripts/expand-app-info.ps1') -Template $template -Timestamp $manifest.generatedAtUtc -Variant $Variant
 $replacements = [ordered]@{
   "__APP_CONFIG_JSON__" = ConvertTo-SafeJson $appConfig 20
   "__BUILD_MANIFEST_JSON__" = ConvertTo-SafeJson $manifest 40

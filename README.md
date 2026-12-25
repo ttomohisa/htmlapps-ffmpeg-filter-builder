@@ -252,3 +252,7 @@ Licensed under the [MIT License](LICENSE).
 ### Release automation
 
 After a PR is merged into `main`, the GitHub Pages workflow validates/builds the pinned ST and MT standalone variants and deploys the site where Pages is enabled. On success, it creates the version tag and GitHub Release only when that version does not already have a release; it attaches both one-file variants, self-extract versions, ZIP, and SHA-256 sums. PR checks and previews never publish a release. Merges remain owner-controlled.
+
+## Version and licensing
+
+In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.

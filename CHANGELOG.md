@@ -46,6 +46,10 @@ All notable changes to FFmpeg Filter Builder are documented here.
 
 ## Unreleased - mobile workspace integration
 
+- Place the version and app license in the desktop footer. Make version details, source and the license available offline in Help on phones and desktops.
+- Add a version-only copy action with a manual fallback when clipboard access is denied.
+- Embed the license texts and notices from the pinned FFmpeg distribution alongside the existing source information.
+
 - Retained the existing mobile Recipe / Add / Undo / More / Preview workflow while incorporating the latest ST/MT PR-preview configuration.
 - Fixed the first stationary node tap and Enter / Space so they open the mobile Inspector; drag and cancelled gestures remain suppressed.
 - Restored **Disconnect input** in mobile More with the existing operation, Undo support, and disabled-state rules.

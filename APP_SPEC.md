@@ -37,14 +37,14 @@
 
 ## Mobile informational layout
 
-- Hide only the informational page footer at the existing 700px phone-workspace breakpoint; retain Recipe / Add / Undo / More / Preview and their reserved space.
+- Hide only the informational page footer at 820px and below; retain Recipe / Add / Undo / More / Preview and their reserved space.
 - Move only App version, FFmpeg WASM Builder version, and Built at into a quiet final Help disclosure, preserving their IDs and population. Keep the five operational runtime diagnostics in their existing main-page disclosure under the bilingual Runtime information title.
-- Preserve header version, canonical local-processing badge, ST/MT behavior, runtime/font pins, separate licenses, and all processing controls. Native Help disclosure keyboard activation must not be treated as a backdrop click.
+- Preserve the About version, canonical local-processing badge, ST/MT behavior, runtime/font pins, separate licenses, and all processing controls. Native Help disclosure keyboard activation must not be treated as a backdrop click.
 
 ## v1.2.3 — Dialog and workspace display repairs
 
 - Only native modal dialogs lock root/body background scrolling; preserve native Help focus and its existing fixed-header, scrolling-body shell.
-- At narrow widths, wrap the title/version and keep header actions nonshrinking.
+- At narrow widths, wrap the app title and keep header actions nonshrinking.
 - Reset retains its header and scrolls its message/actions internally with safe-area padding in short viewports.
 - Reset cancellation and Graph JSON Save/Load return focus to visible Graph tools / mobile More. Graph JSON Load restores focus before opening the file picker, including cancellation; file-read completion never schedules a focus change. Palette dismissal returns to Add / its visible desktop opener; Inspector dismissal returns to the current visible selected node or a visible opener/canvas fallback. Preserve newer modal/editor ownership, disabled states, current selection, graph position, and native confirmation behavior.
 - Normal/floating desktop canvas height uses remaining space after the actual toolbar height, including wrapping at 1041px. Preserve sidebars, tablet/mobile normal sizing, graph coordinates, schema 4, Builder 1.10.2 ST/MT pins, artwork, CSP/COI, and file/export behavior.
@@ -3221,10 +3221,18 @@ v1.2.0 Stableはv1.2.0-rc.1の機能・runtime contract・privacy境界を変更
 ## Header normalization (1.2.1)
 
 - The language button shows EN in Japanese and JA in English. Its title and accessible name describe the destination in the current UI language.
-- Help retains its localized title and accessible name; the header version is v1.2.1.
+- Keep the localized Help title and accessible name. Show the release version in About this app and in the desktop footer.
 
 ## Runtime repair in app v1.2.1
 
 - The normal build pins published Builder v1.10.2 ST/MT archives and exact SHA-256 values. It repairs terminal video-frame duration and bounded-preview timing without altering the graph schema or compiler requests.
 - Manifest schema 8, runner API 1, capabilities/catalog, GPL runtime licensing, WORKERFS, ST file support, MT isolation/thread budgets, font and COI-worker pins remain unchanged.
 - Legacy local Builder v1.9.8/v1.9.9 support is retained for development; only the pinned v1.10.2 release provides this timing repair. No encoded-container postprocessing or weakened output oracle is used.
+
+## Offline application information
+
+- Keep the app title, language switch and Help in the header. Use the desktop footer for the version, the app license and the configured GitHub link. At 820 CSS pixels or less hide the informational footer, preserving controls and operational notices.
+- Finish Help with a collapsed **アプリ情報 / About this app** section. Show the same release version, a UTC build timestamp and the original license. Keep the source address readable offline. A repository link opens only at the user's request.
+- Copy only the public app name, version, build time, variant and source revision when available. If clipboard access fails, offer the same text for manual copying. Never read the clipboard or include file paths or user input in this operation.
+- Test both languages with a keyboard, a narrow viewport and a clean offline browser. Verify the last line of the license is reachable, Escape closes Help and keyboard focus returns to the trigger.
+- Keep `src/app-info.json` aligned with `LICENSE`, the repository configuration and the actual distributed components. The builder reads these files locally through `scripts/expand-app-info.ps1`. Review the original attribution, license, notice, applicable source and distribution terms before changing a component or its recorded digest. Bundled text hashes use UTF-8 without BOM, trimmed and with LF line endings.
