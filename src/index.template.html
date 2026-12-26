@@ -2937,12 +2937,12 @@
       }
       function workspaceFocusTargetAvailable(target){
         if(!(target instanceof HTMLElement)||!target.isConnected||target.matches(':disabled')||target.closest('[hidden],[inert]')||!target.getClientRects().length||['hidden','collapse'].includes(getComputedStyle(target).visibility))return false;
-        if(target.matches('.node-card,.node-select')){const rect=target.getBoundingClientRect(),canvas=$('#graphScroll').getBoundingClientRect();return Math.max(rect.left,canvas.left,0)<Math.min(rect.right,canvas.right,innerWidth)&&Math.max(rect.top,canvas.top,0)<Math.min(rect.bottom,canvas.bottom,innerHeight);}
+        if(target.matches('.node-card')||target.matches('.node-select')){const rect=target.getBoundingClientRect(),canvas=$('#graphScroll').getBoundingClientRect();return Math.max(rect.left,canvas.left,0)<Math.min(rect.right,canvas.right,innerWidth)&&Math.max(rect.top,canvas.top,0)<Math.min(rect.bottom,canvas.bottom,innerHeight);}
         return true;
       }
       function workspaceReturnTarget(side){
         const mobile=isMobileGraphWorkspace(),node=side==='inspector'&&state.selectedNodeId?$('#nodeLayer .node-card[data-node-id="'+CSS.escape(state.selectedNodeId)+'"]'):null;
-        const candidates=side==='palette'?[mobile?$('#mobileAddButton'):$('#togglePaletteButton')]:side==='inspector'?[node,$('#toggleInspectorButton')]:[mobile?$('#mobileMoreButton'):$('#graphActionsButton')];
+        const candidates=side==='palette'?[mobile?$('#mobileAddButton'):$('#togglePaletteButton')]:side==='inspector'?[node?.querySelector?.('.node-select')||node,$('#toggleInspectorButton')]:[mobile?$('#mobileMoreButton'):$('#graphActionsButton')];
         return [...candidates,$('#graphScroll')].find(workspaceFocusTargetAvailable)||null;
       }
       function dismissWorkspaceSidebar(side){
