@@ -7,7 +7,7 @@ const workflow=read('.github/workflows/deploy-pages.yml');
 const build=read('.github/workflows/build-standalone.yml');
 const preview=read('.github/workflows/preview.yml');
 const app=JSON.parse(read('app.config.json'));
-assert.equal(app.version,'1.2.4','This PR must prepare the reviewed v1.2.4 release');
+assert.equal(app.version,'1.2.5','This PR must prepare the reviewed v1.2.5 release');
 assert.match(workflow,/push:\s*\n\s+branches: \[main\]/);
 assert.match(workflow,/\n  release:\s*\n\s+name: Tag and publish verified standalone release/);
 assert.match(workflow,/needs: \[build, deploy\]/);
@@ -40,9 +40,9 @@ console.log('[OK] Merge-only, tested-asset, idempotent SemVer tag + GitHub Relea
 
 // Regression: gh api emits JSON on stdout with a nonzero exit for missing refs.
 const repository = 'ttomohisa/htmlapps-ffmpeg-filter-builder';
-const tag = 'v1.2.4';
+const tag = 'v1.2.5';
 const expectedSha = 'a'.repeat(40);
-const existing = JSON.stringify({ ref:'refs/tags/v1.2.4', object:{ type:'commit', sha:expectedSha } });
+const existing = JSON.stringify({ ref:'refs/tags/v1.2.5', object:{ type:'commit', sha:expectedSha } });
 const missing = JSON.stringify({ message:'Not Found', status:'404' });
 const check = (status, stdout, error) => verifyReleaseTag({
   repository, tag, expectedSha,
@@ -60,6 +60,6 @@ assert.throws(() => check(1, JSON.stringify({message:'Forbidden',status:'403'}))
 assert.throws(() => check(1, JSON.stringify({message:'Server Error',status:500})), /API lookup failed/);
 assert.throws(() => check(1, ''), /invalid or empty JSON/);
 assert.throws(() => check(null, '', new Error('gh unavailable')), /CLI could not run/);
-assert.throws(() => verifyReleaseTag({ repository, tag:'../v1.2.4', expectedSha,
+assert.throws(() => verifyReleaseTag({ repository, tag:'../v1.2.5', expectedSha,
   run: () => ({status:1,stdout:missing}) }), /Invalid stable version/);
 console.log('[OK] Release-tag regression: HTTP 404, matching/mismatched tags and API errors');

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.5 - 2026-12-26
+
+- New filters use the nearest free row without moving existing nodes. Node selection and ports are independent controls, and inspector fields have associated labels.
+
 ## 1.2.4 - 2026-11-12
 
 - Correct the GitHub Release tag preflight: an absent v1.2.4 tag may return a JSON 404 body on stdout; treat only a valid .object.sha as an existing tag and publish after the verified main build.

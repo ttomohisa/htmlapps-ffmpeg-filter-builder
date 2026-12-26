@@ -619,6 +619,8 @@
     .minimap-viewport { fill:color-mix(in srgb,var(--accent) 9%,transparent); stroke:var(--accent); stroke-width:1.4; vector-effect:non-scaling-stroke; pointer-events:all; }
     .minimap-label { display:block; flex:0 0 auto; padding:6px 9px 5px; border-bottom:1px solid var(--line); background:var(--surface); color:var(--muted); font-size:10px; font-weight:750; line-height:1.2; pointer-events:auto; cursor:default; }
     .node-card { position:absolute; width:218px; height:146px; padding:0; overflow:visible; border:1px solid #c9cbc5; border-radius:11px; background:var(--surface); box-shadow:0 3px 10px rgba(25,28,24,.08); cursor:pointer; user-select:none; transition:border-color .14s ease, box-shadow .14s ease, transform .14s ease; }
+    .node-select { position:absolute; inset:0; z-index:2; display:block; width:100%; height:100%; padding:0; background:transparent; color:inherit; border:0; border-radius:inherit; cursor:pointer; }
+    .node-select:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
     .node-card:hover { border-color:color-mix(in srgb,var(--accent) 42%,var(--line-strong)); box-shadow:0 5px 16px rgba(25,28,24,.10); }
     .node-card.selected { border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 15%,transparent),0 6px 18px rgba(25,28,24,.11); }
     .node-card.error { border-color:#d16a64; box-shadow:0 0 0 2px rgba(209,106,100,.10),0 5px 16px rgba(25,28,24,.08); }
@@ -2603,13 +2605,21 @@
         state.workspace.graphWidth=bounds.width; state.workspace.graphHeight=bounds.height; canvas.style.width=`${bounds.width}px`; canvas.style.height=`${bounds.height}px`; zoomLayer.style.width=`${bounds.width}px`; zoomLayer.style.height=`${bounds.height}px`;
         const portTop=(ports,index)=>ports.length<=1?111:(ports.length===2?(index===0?97:125):(88+index*(46/(ports.length-1))));
         const portLabel=(node,direction,port)=>{ const stream=portStreamType(node,direction,port); if(node.type==='input'||node.type==='output')return stream===PORT_TYPES.AUDIO?'AUDIO':'VIDEO'; if((node.type==='split'||node.type==='audioSplit')&&direction==='output')return port.toUpperCase(); if(node.type==='overlay'&&direction==='input')return port==='main'?'MAIN':'OVER'; if(node.type==='audioMix'&&direction==='input')return port.toUpperCase(); return ''; };
+        const active=document.activeElement, activeCard=active?.closest?.('#nodeLayer .node-card');
         $('#nodeLayer').innerHTML=order.map(id=>{ const node=nodeById(id),def=NODE_DEFS[node.type],pos=positions[id],selected=state.selectedNodeIds.has(id),hasError=validation.nodeErrors.has(id),inputs=nodeInputPorts(node),outputs=nodeOutputPorts(node);
           const inputHtml=inputs.map((port,index)=>{const top=portTop(inputs,index),label=portLabel(node,'input',port),stream=portStreamType(node,'input',port),name=stream===PORT_TYPES.AUDIO?t('audioPort'):t('videoPort'),pending=state.pendingConnection?.nodeId===id&&state.pendingConnection?.startSide==='input'&&state.pendingConnection?.portKey===port;return `${label?`<span class="port-caption input" style="top:${top}px">${label}</span>`:''}<button class="node-port input ${stream==='audio'?'audio':''}${pending?' pending':''}" style="top:${top}px" type="button" data-port="input" data-port-key="${escapeHtml(port)}" data-stream-type="${stream}" data-node-id="${escapeHtml(id)}" title="${escapeHtml(label||name)}" aria-label="${escapeHtml(label||name)} input"></button>`;}).join('');
           const outputHtml=outputs.map((port,index)=>{const top=portTop(outputs,index),label=portLabel(node,'output',port),stream=portStreamType(node,'output',port),name=stream===PORT_TYPES.AUDIO?t('audioPort'):t('videoPort'),pending=state.pendingConnection?.nodeId===id&&state.pendingConnection?.startSide==='output'&&state.pendingConnection?.portKey===port;return `${label?`<span class="port-caption output" style="top:${top}px">${label}</span>`:''}<button class="node-port output ${stream==='audio'?'audio':''}${pending?' pending':''}" style="top:${top}px" type="button" data-port="output" data-port-key="${escapeHtml(port)}" data-stream-type="${stream}" data-node-id="${escapeHtml(id)}" title="${escapeHtml(label||name)}" aria-label="${escapeHtml(label||name)} output"></button>`;}).join('');
           const visual=nodeVisualCategory(node),visualClass=visual==='audio'?'node-audio':visual==='branch'?'node-branch':(visual==='input'||visual==='output')?'node-io':visual==='text'?'node-text':'node-video',missingInput=inputNeedsBinding(node);
           const displayTitle=node.type==='input'?inputDisplayTitle(node):(def?.title||node.type),mainBadge=node.type==='input'&&id===graphMainInputId()?'<span class="node-main-badge">MAIN</span>':'',missingBadge=missingInput?`<span class="node-missing-badge">${escapeHtml(t('inputMissingBadge'))}</span>`:'',videoFile=node.type==='input'&&inputExpectedKind(node)==='video'?inputFileBinding(id)?.file:null,videoThumb=videoFile?`<span class="node-video-thumbnail" aria-hidden="true">${videoThumbnailContent(videoFile)}</span>`:'';
-          return `<div class="node-card ${visualClass}${selected?' selected':''}${hasError?' error':''}${missingInput?' input-missing':''}" data-node-id="${escapeHtml(id)}" style="left:${pos.x}px;top:${pos.y}px" tabindex="0" role="button" aria-label="${escapeHtml(displayTitle)}"><div class="node-header"><span class="node-icon">${nodeIconSvg(node)}</span><span class="node-heading"><span class="node-title">${escapeHtml(displayTitle)}</span><span class="node-category">${escapeHtml(nodeCategoryLabel(node))}</span></span>${mainBadge}</div><div class="node-body${videoThumb?' has-video-thumbnail':''}">${videoThumb}<div class="node-summary">${escapeHtml(nodeSummary(node))}</div>${missingBadge}</div>${inputHtml}${outputHtml}</div>`;
+          return `<div class="node-card ${visualClass}${selected?' selected':''}${hasError?' error':''}${missingInput?' input-missing':''}" data-node-id="${escapeHtml(id)}" style="left:${pos.x}px;top:${pos.y}px" role="group" aria-label="${escapeHtml(displayTitle)}"><button class="node-select" type="button" aria-pressed="${selected}" aria-label="${escapeHtml(displayTitle)}"></button><div class="node-header"><span class="node-icon">${nodeIconSvg(node)}</span><span class="node-heading"><span class="node-title">${escapeHtml(displayTitle)}</span><span class="node-category">${escapeHtml(nodeCategoryLabel(node))}</span></span>${mainBadge}</div><div class="node-body${videoThumb?' has-video-thumbnail':''}">${videoThumb}<div class="node-summary">${escapeHtml(nodeSummary(node))}</div>${missingBadge}</div>${inputHtml}${outputHtml}</div>`;
         }).join('');
+        if(activeCard){
+          const card=[...document.querySelectorAll('#nodeLayer .node-card')].find(c=>c.dataset.nodeId===activeCard.dataset.nodeId);
+          const control=active.matches('.node-port')
+            ? [...(card?.querySelectorAll('.node-port')||[])].find(p=>p.dataset.port===active.dataset.port&&p.dataset.portKey===active.dataset.portKey)
+            : card?.querySelector('.node-select');
+          control?.focus({preventScroll:true});
+        }
         redrawGraphEdges();
         const status=$('#graphStatus'); status.className=`graph-status ${validation.valid?'valid':'invalid'}`; status.textContent=validation.valid?t('graphValid'):t('graphInvalid');
         const hint=$('#connectHint'); hint.classList.toggle('active',Boolean(state.pendingConnection)); hint.textContent=state.pendingConnection?t(state.pendingConnection.type===PORT_TYPES.AUDIO?'connectFromAudio':'connectFrom'):t('connectHint');
@@ -2687,6 +2697,12 @@
         const advanced=canDelete&&node.type!=='input'?`<details class="advanced-options"><summary>${escapeHtml(t('advancedOptions'))}</summary><div><strong>${escapeHtml(t('compiledFilter'))}</strong><div class="connection-box">${escapeHtml(filterForNode(node,'desktop'))}</div></div></details>`:'';
         const deleteLabel=node.type==='input'?t('deleteInput'):t('deleteNode');
         body.innerHTML=`<div class="inspector-form"><div>${inspectorHeader(node)}${form}${advanced}</div><div>${node.type!=='input'?`<div class="connection-box">${escapeHtml(nodePrimaryStreamType(node)===PORT_TYPES.AUDIO?t('audioConnectionInfo'):(node.type==='split'||node.type==='overlay'?t('complexConnectionInfo'):t('connectionInfo')))}</div>`:''}${canDelete?`<div class="node-actions-section"><div class="node-actions-label">${escapeHtml(t('nodeActions'))}</div><div class="inspector-actions"><button class="compact-button danger" type="button" data-action="delete-node">${escapeHtml(deleteLabel)}</button></div></div>`:''}</div></div>`;
+        for(const control of body.querySelectorAll('[data-param]')){
+          const label=control.closest('.field')?.querySelector('label.field-label');
+          if(!label||label.htmlFor||label.contains(control))continue;
+          if(!control.id)control.id='node-param-'+control.dataset.param;
+          label.htmlFor=control.id;
+        }
         bindDropZone();
       }
       function renderCompiler(){
@@ -2755,6 +2771,27 @@
       function selectAllGraphNodes(){ if(state.rendering||!state.graph.nodes.length)return; state.selectedNodeIds=new Set(state.graph.nodes.map(node=>node.id)); if(!state.selectedNodeIds.has(state.selectedNodeId))state.selectedNodeId=state.graph.nodes[0].id; state.selectedEdgeId=''; state.pendingConnection=null; renderGraph(); renderInspector(); }
       function nudgeSelectedNodes(dx,dy){ if(state.rendering||!state.selectedNodeIds.size)return; const ids=[...state.selectedNodeIds].filter(id=>nodeById(id)&&state.workspace.positions[id]); if(!ids.length)return; pushHistory(); for(const id of ids){const pos=state.workspace.positions[id];state.workspace.positions[id]={x:Math.max(20,pos.x+dx),y:Math.max(20,pos.y+dy)};} refreshGraph(); scheduleAutosave(); }
       function deleteSelectedEdge(){ if(!state.selectedEdgeId||state.rendering)return; const id=state.selectedEdgeId; if(!state.graph.edges.some(edge=>edge.id===id))return; pushHistory(); state.graph.edges=state.graph.edges.filter(edge=>edge.id!==id); state.selectedEdgeId=''; markPreviewStale(); refreshGraph(); showToast(t('edgeDeleted')); }
+      // Search the insertion column without moving manually positioned nodes.
+      function freeNodePosition(preferred){
+        const occupied=Object.values(state.workspace.positions);
+        const fits=({x,y})=>y>=20&&!occupied.some(p=>
+          Math.abs(p.x-x)<GRAPH_NODE_WIDTH+50 && Math.abs(p.y-y)<GRAPH_NODE_HEIGHT+32);
+        if(fits(preferred))return preferred;
+        for(let step=1;step<=occupied.length;step++){
+          for(const sign of [1,-1]){
+            const point={x:preferred.x,y:preferred.y+sign*step*184};
+            if(fits(point))return point;
+          }
+        }
+        return {x:preferred.x,y:Math.max(...occupied.map(p=>p.y))+184};
+      }
+      function revealAddedNode(id){
+        const pos=state.workspace.positions[id], view=state.workspace.viewport, box=$('#graphScroll');
+        const x=pos.x*view.zoom+view.x,y=pos.y*view.zoom+view.y;
+        if(x<12||y<12||x+GRAPH_NODE_WIDTH*view.zoom>box.clientWidth-12||y+GRAPH_NODE_HEIGHT*view.zoom>box.clientHeight-12){
+          centerGraphOnNode(id,{persist:false});
+        }
+      }
       function addNode(type,{position=null}={}){
         const newDef=NODE_DEFS[type]; if(!newDef||['source','sink'].includes(newDef.kind)||state.rendering) return;
         const targetType=nodePrimaryStreamType({type}),inputPort=newDef.inputPorts.find(port=>portStreamType({type},'input',port)===targetType)||newDef.inputPorts[0],outputPort=newDef.outputPorts.find(port=>portStreamType({type},'output',port)===targetType)||newDef.outputPorts[0];
@@ -2765,7 +2802,7 @@
         }
         const existing=outgoingEdges(sourceId,sourcePort).find(e=>e.type===targetType),targetId=existing?.to||'output-1',targetPort=existing?edgeToPort(existing):(targetType===PORT_TYPES.AUDIO?'audio':'in'); if(existing) state.graph.edges=state.graph.edges.filter(e=>e.id!==existing.id);
         state.graph.edges.push({id:newEdgeId(),from:sourceId,fromPort:sourcePort,to:id,toPort:inputPort,type:targetType}); if(targetId&&outputPort) state.graph.edges.push({id:newEdgeId(),from:id,fromPort:outputPort,to:targetId,toPort:targetPort,type:targetType});
-        state.graph.schemaVersion=GRAPH_SCHEMA_VERSION; const sourcePos=state.workspace.positions[sourceId]; const view=state.workspace.viewport; state.workspace.positions[id]=position&&Number.isFinite(Number(position.x))&&Number.isFinite(Number(position.y))?{x:Math.max(20,Number(position.x)),y:Math.max(20,Number(position.y))}:sourcePos?{x:sourcePos.x+270,y:sourcePos.y}:{x:Math.max(20,(-view.x+$('#graphScroll').clientWidth/2)/view.zoom-109),y:Math.max(20,(-view.y+$('#graphScroll').clientHeight/2)/view.zoom-73)}; state.selectedNodeId=id; state.selectedNodeIds=new Set([id]); state.selectedEdgeId=''; markPreviewStale(); refreshGraph(); showToast(t('nodeAdded'));
+        state.graph.schemaVersion=GRAPH_SCHEMA_VERSION; const sourcePos=state.workspace.positions[sourceId]; const view=state.workspace.viewport; const preferred=position&&Number.isFinite(Number(position.x))&&Number.isFinite(Number(position.y))?{x:Math.max(20,Number(position.x)),y:Math.max(20,Number(position.y))}:sourcePos?{x:sourcePos.x+270,y:sourcePos.y}:{x:Math.max(20,(-view.x+$('#graphScroll').clientWidth/2)/view.zoom-109),y:Math.max(20,(-view.y+$('#graphScroll').clientHeight/2)/view.zoom-73)}; state.workspace.positions[id]=freeNodePosition(preferred); state.selectedNodeId=id; state.selectedNodeIds=new Set([id]); state.selectedEdgeId=''; markPreviewStale(); refreshGraph(); revealAddedNode(id); showToast(t('nodeAdded'));
       }
       function deleteSelectedNode(){
         const node=nodeById(state.selectedNodeId),def=NODE_DEFS[node?.type]; if(!node||!def||def.kind==='sink'||state.rendering) return; if(node.type==='input'&&inputNodesForGraph(state.graph).length<=1){showToast(t('inputDeleteUnavailable'));return;} if(def.kind==='source'&&node.type!=='input')return; pushHistory(); const ins=incomingEdges(node.id),outs=outgoingEdges(node.id),wasMain=node.type==='input'&&node.id===graphMainInputId(); state.graph.edges=state.graph.edges.filter(e=>e.from!==node.id&&e.to!==node.id); state.graph.nodes=state.graph.nodes.filter(n=>n.id!==node.id); delete state.workspace.positions[node.id];
@@ -2900,7 +2937,7 @@
       }
       function workspaceFocusTargetAvailable(target){
         if(!(target instanceof HTMLElement)||!target.isConnected||target.matches(':disabled')||target.closest('[hidden],[inert]')||!target.getClientRects().length||['hidden','collapse'].includes(getComputedStyle(target).visibility))return false;
-        if(target.matches('.node-card')){const rect=target.getBoundingClientRect(),canvas=$('#graphScroll').getBoundingClientRect();return Math.max(rect.left,canvas.left,0)<Math.min(rect.right,canvas.right,innerWidth)&&Math.max(rect.top,canvas.top,0)<Math.min(rect.bottom,canvas.bottom,innerHeight);}
+        if(target.matches('.node-card,.node-select')){const rect=target.getBoundingClientRect(),canvas=$('#graphScroll').getBoundingClientRect();return Math.max(rect.left,canvas.left,0)<Math.min(rect.right,canvas.right,innerWidth)&&Math.max(rect.top,canvas.top,0)<Math.min(rect.bottom,canvas.bottom,innerHeight);}
         return true;
       }
       function workspaceReturnTarget(side){
@@ -3010,7 +3047,7 @@
       window.addEventListener('keydown',event=>{
         const active=document.activeElement,tag=active?.tagName?.toLowerCase(),editable=['input','textarea','select'].includes(tag)||active?.isContentEditable,graphFocused=graphScroll.contains(active),primary=event.ctrlKey||event.metaKey; if(document.querySelector('dialog[open]'))return;
         if(primary&&!event.altKey&&!editable){const key=event.key.toLowerCase();if(key==='z'){event.preventDefault();event.shiftKey?redo():undo();return;}if(key==='y'){event.preventDefault();redo();return;}if(key==='a'&&graphFocused){event.preventDefault();selectAllGraphNodes();return;}}
-        if(event.code==='Space'&&!editable&&!primary&&!event.altKey&&graphFocused){graphSpaceHeld=true;event.preventDefault();return;}
+        if(event.code==='Space'&&!event.target.closest?.('button')&&!editable&&!primary&&!event.altKey&&graphFocused){graphSpaceHeld=true;event.preventDefault();return;}
         if((event.key==='f'||event.key==='F')&&!editable&&!primary&&!event.altKey&&graphFocused){event.preventDefault();fitGraph();return;}
         if(!editable&&!primary&&!event.altKey&&graphFocused&&state.selectedNodeIds.size&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();const step=event.shiftKey?10:1,dx=event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0,dy=event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0;nudgeSelectedNodes(dx,dy);return;}
         if((event.key==='Delete'||event.key==='Backspace')&&!editable&&(state.selectedEdgeId||state.selectedNodeIds.size)){event.preventDefault();deleteSelectedNodes();return;}
@@ -3019,7 +3056,6 @@
       window.addEventListener('keyup',event=>{if(event.code==='Space')graphSpaceHeld=false;});
       window.addEventListener('resize',()=>{syncMobileWorkspaceMode();applyGraphViewport();renderMiniMap();});
       $('#nodeLayer').addEventListener('click',event=>{ if(state.workspace.suppressNodeClick){state.workspace.suppressNodeClick=false;return;} if(state.workspace.suppressPortClick){state.workspace.suppressPortClick=false;return;} const port=event.target.closest('[data-port]'); if(port){event.stopPropagation();const id=port.dataset.nodeId,side=port.dataset.port,portKeyValue=port.dataset.portKey,type=port.dataset.streamType||portStreamType(nodeById(id),side,portKeyValue);if(state.pendingConnection){const pending=state.pendingConnection;if(pending.nodeId===id&&pending.startSide===side&&pending.portKey===portKeyValue){state.pendingConnection=null;refreshGraph();return;}const pair=normalizeConnectionPair(pending.nodeId,pending.startSide,pending.portKey,id,side,portKeyValue);if(pair&&canConnectPorts(pair.from,pair.fromPort,pair.to,pair.toPort)){connectNodes(pair.from,pair.fromPort,pair.to,pair.toPort);return;}}state.pendingConnection={nodeId:id,startSide:side,portKey:portKeyValue,type};state.selectedNodeId=id;state.selectedNodeIds=new Set([id]);state.selectedEdgeId='';refreshGraph();return;} const card=event.target.closest('[data-node-id]'); if(card){const id=card.dataset.nodeId,plain=!event.shiftKey&&!event.ctrlKey&&!event.metaKey,now=performance.now(),doubleActivation=plain&&lastPlainNodeClickId===id&&(now-lastPlainNodeClickAt)<=420;if(plain){lastPlainNodeClickId=id;lastPlainNodeClickAt=now;}else{lastPlainNodeClickId='';lastPlainNodeClickAt=0;}if(event.shiftKey)selectConnectedNodes(id);else selectNode(id,{additive:event.ctrlKey||event.metaKey});if(isMobileGraphWorkspace()&&plain)setWorkspaceSidebar('inspector',true);else if(doubleActivation&&$('.editor-grid')?.classList.contains('inspector-collapsed'))setWorkspaceSidebar('inspector',true);} });
-      $('#nodeLayer').addEventListener('keydown',event=>{if((event.key==='Enter'||event.key===' ')&&event.target.matches('.node-card')){event.preventDefault();selectNode(event.target.dataset.nodeId);if(isMobileGraphWorkspace())setWorkspaceSidebar('inspector',true);}});
       $('#edgeLayer').addEventListener('click',event=>{ const hit=event.target.closest('[data-edge-id]'); if(hit){event.stopPropagation();selectEdge(hit.dataset.edgeId);} });
       $('#nodeLayer').addEventListener('pointerdown',event=>{
         if(state.rendering||state.workspace.pinch||event.button!==0)return; state.workspace.suppressNodeClick=false; const port=event.target.closest('.node-port');if(port){startConnectionDrag(port,event);return;} const card=event.target.closest('.node-card'); if(!card||event.shiftKey||event.ctrlKey||event.metaKey)return; event.preventDefault(); const id=card.dataset.nodeId;
