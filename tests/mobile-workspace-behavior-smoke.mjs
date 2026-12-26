@@ -183,14 +183,16 @@ test('switching and dismissing mobile sheets clears the matching backdrops', () 
 });
 
 
-test('mobile Enter and Space open Inspector without changing desktop activation', () => {
-  for (const key of ['Enter', ' ']) {
-    for (const mobile of [true, false]) {
-      const h = harness({mobile});
-      h.get('nodeLayer').dispatch('keydown', {target:h.card, key});
-      assert.equal(h.state.selectedNodeId, 'scale-2');
-      assert.equal(h.editor.classList.contains('inspector-collapsed'), !mobile);
-    }
+test('native keyboard clicks open Inspector on mobile only', () => {
+  // Native buttons generate click for Enter and Space. The Playwright check
+  // also sends the real keystrokes to the rendered graph and its ports.
+  assert.match(source, /<button class="node-select" type="button"/);
+  for (const mobile of [true, false]) {
+    const h = harness({mobile});
+    const target = { closest: selector => selector === '[data-node-id]' ? h.card : null };
+    h.get('nodeLayer').dispatch('click', {target, detail:0});
+    assert.equal(h.state.selectedNodeId, 'scale-2');
+    assert.equal(h.editor.classList.contains('inspector-collapsed'), !mobile);
   }
 });
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.5 - 2026-12-26
+
+- New filters use the nearest free row without moving existing nodes. Node selection and ports are independent controls, and inspector fields have associated labels.
+
+- When a Trim filter is inserted before an existing Scale node, the two previously occupied exactly the same position. Adding or dropping a filter now searches above and below the intended spot, keeps earlier edits in place and brings the new node into view.
+- Use Enter or Space on the separate node selector to edit settings. Space on a port no longer starts canvas panning. Graph redraws retain focus on the corresponding selector or port.
+- Added browser checks for repeated insertion, fit view, pointer and touch activation, keyboard navigation and the inspector labels. Both the single-threaded and multi-threaded builds retain the reviewed runtime and font versions.
+
 ## 1.2.4 - 2026-11-12
 
 - Correct the GitHub Release tag preflight: an absent v1.2.4 tag may return a JSON 404 body on stdout; treat only a valid .object.sha as an existing tag and publish after the verified main build.
