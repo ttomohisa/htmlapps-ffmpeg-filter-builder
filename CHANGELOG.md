@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.6 - 2026-12-27
+
+- Closing an idle tab no longer overwrites another tab’s graph. If autosave fails, retry or save the graph as JSON. Video and audio ports are spaced apart and have larger targets when zoomed out.
+
 ## 1.2.5 - 2026-12-26
 
 - New filters use the nearest free row without moving existing nodes. Node selection and ports are independent controls, and inspector fields have associated labels.

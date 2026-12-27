@@ -3240,3 +3240,7 @@ v1.2.0 Stableはv1.2.0-rc.1の機能・runtime contract・privacy境界を変更
 ## v1.2.5 — Interaction requirements
 
 New filters use the nearest free row without moving existing nodes. Node selection and ports are independent controls, and inspector fields have associated labels.
+
+## v1.2.6 — Interaction requirements
+
+Closing an idle tab no longer overwrites another tab’s graph. If autosave fails, retry or save the graph as JSON. Video and audio ports are spaced apart and have larger targets when zoomed out.
