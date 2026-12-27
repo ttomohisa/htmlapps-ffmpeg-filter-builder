@@ -10,7 +10,7 @@ MP4動画のFFmpeg Filter Graphをブラウザー上で組み立てるツール�
 
 ![FFmpeg Filter Builder スクリーンショット](assets/screenshot.png)
 
-> このブランチのバージョン: **v1.2.5**。Multiple Input、PiP、Logo Overlay、BGM / Audio Mix、Graph Restore / Auto Relink、PC / スマートフォン向けGraph Workspace、ST / MT単一HTMLを含むStable版です。
+> このブランチのバージョン: **v1.2.6**。Multiple Input、PiP、Logo Overlay、BGM / Audio Mix、Graph Restore / Auto Relink、PC / スマートフォン向けGraph Workspace、ST / MT単一HTMLを含むStable版です。
 
 ## 🚀 Live demo
 
@@ -106,7 +106,7 @@ Undo / RedoはGraph Toolbarから直接操作できます。旧バージョン�
 
 Autosaveが保存するのはGraph、Inputの素材メタデータ、出力ファイル名だけです。素材ファイル本体や絶対パス、生成動画は保存しません。復元後に**素材をまとめて再選択**すると、ファイル名とサイズが一致するMissing Inputへ自動で再関連付けします。Canvasへ複数ファイルをドロップした場合も、まず一致するMissing Inputへ再関連付けし、残りだけを新しいInputとして追加します。
 
-## 現在のruntime（v1.2.5）
+## 現在のruntime（v1.2.6）
 
 標準ビルドは公開済みBuilder v1.10.2のST/MT資産へ固定し、動画の最終フレームの長さと範囲指定Previewのタイミングを修正します。対応codec・Graph schema・GPL runtimeライセンス・ローカル処理の境界は変更しません。以下のバージョン別セクションは過去のリリース記録です。[runtime検証記録](docs/BUILDER_V1_10_2_RELEASE.md)を参照してください。
 
@@ -262,8 +262,14 @@ PRを所有者が`main`へマージした後、GitHub Pagesのワークフロー
 
 ヘルプの「アプリ情報」で、このファイルの版、生成日時（UTC）、本体のライセンス全文とソースコードの入手先を確認できます。画面幅が820px以下のときも同じ場所から開けます。「バージョン情報をコピー」に含まれるのは公開ビルド情報だけです。入力内容やファイル名は含みません。同梱ソフトウェア・素材の利用条件は、各項目の原文と帰属表示をご確認ください。
 
-## v1.2.5
+## v1.2.6
 
 フィルターの追加時に既存ノードを避け、手動配置を維持。ノード選択と端子を別のボタンにし、数値欄を項目名と関連付けました。
+
+ビルド後、Playwright を利用できる環境で `node scripts/verify-ux.cjs` を実行すると、PC 幅とスマホ幅で操作を再検証できます。
+
+## v1.2.6
+
+編集していないタブを閉じても別タブの保存内容が残ります。自動保存に失敗したときは再試行やGraph JSONの保存ができます。縮小時も接続ボタンの押せる範囲を確保し、映像と音声の間隔を広げました。
 
 ビルド後、Playwright を利用できる環境で `node scripts/verify-ux.cjs` を実行すると、PC 幅とスマホ幅で操作を再検証できます。

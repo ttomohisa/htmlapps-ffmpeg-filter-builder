@@ -5,12 +5,14 @@ import fs from 'node:fs';
 const source = fs.readFileSync(new URL('../src/index.template.html', import.meta.url), 'utf8');
 const app = JSON.parse(fs.readFileSync(new URL('../app.config.json', import.meta.url), 'utf8'));
 
-assert.equal(app.version, '1.2.5', 'Mobile build must report v1.2.5.');
+assert.equal(app.version, '1.2.6', 'Mobile build must report v1.2.6.');
 assert.ok(source.includes('id="mobileSheetBackdrop"'), 'Mobile sheet backdrop is missing.');
 assert.ok(source.includes("const MOBILE_GRAPH_MEDIA='(max-width:700px)'"), 'Mobile Graph breakpoint contract is missing.');
 assert.ok(source.includes("position:fixed;\n        z-index:135"), 'Palette / Inspector are not mobile fixed bottom sheets.');
 assert.ok(source.includes('calc(18px + env(safe-area-inset-bottom))'), 'Mobile sheets do not account for the bottom safe area.');
-assert.ok(source.includes('.node-port { width:48px; height:48px; }'), 'Mobile Port target is below the intended touch target size.');
+assert.ok(source.includes('.node-port { --port-side:max(48px, var(--port-min, 0px)); }'), 'Mobile ports must retain a 48px base size.');
+assert.ok(source.includes('width:var(--port-side); height:var(--port-side);'), 'Apply target sizing on both axes.');
+assert.ok(source.includes("zoomLayer.style.setProperty('--port-min', (25 / viewport.zoom) + 'px')"), 'Preserve a 25px on-screen minimum at low zoom.');
 assert.ok(source.includes('function startTouchPinch()'), 'Pinch zoom handler is missing.');
 assert.ok(source.includes('function updateTouchPinch()'), 'Pinch zoom update handler is missing.');
 assert.ok(source.includes("state.pendingConnection={nodeId:id,startSide:side,portKey:portKeyValue,type}"), 'Bidirectional tap-to-connect state is missing.');

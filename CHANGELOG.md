@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.6 - 2026-12-27
+
+- If you open the builder in two tabs and edit the graph in one of them, closing the other tab now leaves the saved graph alone. Pending edits are still written when you leave the editing tab.
+- When the browser cannot store a draft, keep the tab open. Free some space and choose Retry, or save Graph JSON and open it later. Keep the original media files for relinking.
+- At smaller zoom levels the connection buttons now keep a usable hit area. Video and audio controls have more space between them so you can choose a port without activating its neighbor.
+
+編集していないタブを閉じても別タブの保存内容が残ります。自動保存に失敗したときは再試行やGraph JSONの保存ができます。縮小時も接続ボタンの押せる範囲を確保し、映像と音声の間隔を広げました。
+
 ## 1.2.5 - 2026-12-26
 
 - New filters use the nearest free row without moving existing nodes. Node selection and ports are independent controls, and inspector fields have associated labels.
