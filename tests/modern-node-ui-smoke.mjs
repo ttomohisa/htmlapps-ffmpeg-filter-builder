@@ -7,6 +7,7 @@ for (const fn of ['function nodeVisualCategory(node)','function nodeIconSvg(node
 assert.ok(source.includes("return `${n(p.width)} × auto`;"), 'Scale summary missing.');
 assert.ok(source.includes("return `${n(p.db)} dB`;"), 'Volume summary missing.');
 assert.ok(source.includes("return 'Video → A + B';"), 'Split summary missing.');
-assert.ok(source.includes('const portTop=(ports,index)=>ports.length<=1?111:'), 'Fixed port rows missing.');
+assert.ok(source.includes('const portTop=(ports,index)=>ports.length<=1?100:(ports.length===2?(index===0?66:134)'), 'Use a centered port or two distinct audio and video rows.');
+assert.ok(source.includes('40+index*(94/(ports.length-1))'), 'Distribute additional ports between the top and bottom rows.');
 assert.ok(source.includes('.node-port.audio::after'), 'Audio ports must remain distinct.');
 console.log('[OK] v1.2.0 Modern Node UI smoke tests passed.');

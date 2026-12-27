@@ -1987,6 +1987,24 @@
 
       const EMBEDDED_RUNTIME_MANIFEST=JSON.parse(StandaloneAssets.text(RUNTIME_ASSET_ID,'manifest'));
       const RUNTIME_FILTER_SET=new Set(EMBEDDED_RUNTIME_MANIFEST.catalog?.filters||[]);
+      const draftWarning = document.getElementById('draftWarning');
+      const retryDraft = document.getElementById('retryDraft');
+      function guardDraft(event) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+      function reportDraftSave(ok) {
+        if (draftWarning.hidden === ok) return ok;
+        draftWarning.hidden = ok;
+        if (ok) window.removeEventListener('beforeunload', guardDraft);
+        else window.addEventListener('beforeunload', guardDraft);
+        return ok;
+      }
+      retryDraft.addEventListener('click', () => {
+        if (saveAutosaveNow()) document.querySelector('#zoomInButton')?.focus();
+        else retryDraft.focus();
+      });
+
       const GRAPH_SCHEMA_VERSION=4;
       const LEGACY_GRAPH_SCHEMA_VERSION=3;
       const INPUT_SOURCE_KINDS=new Set(['video','audio','image','media']);
@@ -2052,23 +2070,6 @@
       function graphSupportsRuntimeExecution(graph=state.graph){ const count=inputNodesForGraph(graph).length; if(count<=1)return true; return runtimeSupportsMultipleInputs()&&graphHasAllInputBindings(graph); }
       function runtimeExecutionError(graph=state.graph){ const count=inputNodesForGraph(graph).length; if(count<=1)return ''; if(!runtimeSupportsMultipleInputs())return t('errorMultipleGraphInputs'); if(!graphHasAllInputBindings(graph))return t('errorMissingGraphInputFiles'); return ''; }
       function projectEnvelope(graph=state.graph){ return {format:'ffmpeg-filter-builder-graph',formatVersion:1,appVersion:APP_CONFIG.version,savedAt:new Date().toISOString(),graph:clone(migrateGraphToV4(graph)),workspace:{viewport:graphViewportSnapshot(),positions:clone(state.workspace.positions||{})},outputFilename:sanitizeOutputFilename(state.outputFilename)}; }
-      const draftWarning = document.getElementById('draftWarning');
-      const retryDraft = document.getElementById('retryDraft');
-      function guardDraft(event) {
-        event.preventDefault();
-        event.returnValue = true;
-      }
-      function reportDraftSave(ok) {
-        if (draftWarning.hidden === ok) return ok;
-        draftWarning.hidden = ok;
-        if (ok) window.removeEventListener('beforeunload', guardDraft);
-        else window.addEventListener('beforeunload', guardDraft);
-        return ok;
-      }
-      retryDraft.addEventListener('click', () => {
-        if (saveAutosaveNow()) document.querySelector('#zoomInButton')?.focus();
-        else retryDraft.focus();
-      });
       function saveAutosaveNow(){
         clearTimeout(state.autosaveTimer);
         state.autosaveTimer = 0;
