@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.7 - 2027-01-01
+
+- Choose Restore or Start new before editing. Restore opens the latest save. Starting fresh keeps the previous project until you edit, even after panning, zooming or closing the tab.
+- Pause autosave when another tab has changed the shared project. Download this tab’s Graph JSON directly from the warning. Retry is available for storage errors. Keep the original media for relinking.
+- Use the edited MP4 filename in both desktop command formats. Replace Windows and Unix path separators and keep the browser render path unchanged.
+- Place new Inputs in nearby free rows on file and palette drops. Reopen desktop node settings with Enter or Space.
+- Localize Preview controls, graph and compiler labels, and port names. Correct the English Draw Text description.
+
+復元方法を選ぶまで編集を停止し、別タブで更新された自動保存を保護します。警告からGraph JSONを直接保存できます。コマンドの出力ファイル名、Inputの配置、キーボードでのノード設定、日英の表示と読み上げも修正しました。
+
 ## 1.2.6 - 2026-12-27
 
 - If you open the builder in two tabs and edit the graph in one of them, closing the other tab now leaves the saved graph alone. Pending edits are still written when you leave the editing tab.

@@ -76,7 +76,7 @@ jobs:
       run: |
         node --test tests/mobile-layout.test.cjs
         if ($LASTEXITCODE -ne 0) { throw "Mobile layout source regression failed." }
-    - name: Verify phone layout in Chromium
+    - name: Verify phone layout, editor and recovery in Chromium
       shell: pwsh
       run: |
         $testTools = Join-Path $env:RUNNER_TEMP "mobile-layout-tests"
@@ -88,6 +88,10 @@ jobs:
         New-Item -ItemType Directory -Force -Path "test-results/mobile-layout" | Out-Null
         node scripts/mobile-layout.browser.cjs 2>&1 | Tee-Object -FilePath "test-results/mobile-layout/browser.log"
         if ($LASTEXITCODE -ne 0) { throw "Phone layout browser regression failed." }
+        node scripts/verify-recovery.cjs
+        if ($LASTEXITCODE -ne 0) { throw "Graph autosave and recovery regression failed." }
+        node scripts/verify-ux.cjs
+        if ($LASTEXITCODE -ne 0) { throw "Graph editor interaction regression failed." }
     - name: Upload phone layout screenshots
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

@@ -42,7 +42,16 @@ async function run(check, options) {
   if(bad) process.exitCode=1
 }
 
-run(async({p,$,tap,checkHit,pointer,pause,mobile,assert})=>{
+run(async({p,$,tap,checkHit,pointer,pause,mobile,assert,fs,path})=>{
+  for (let i=0; i<2; i++) {
+    const ja=await $('html').getAttribute('lang')==='ja'
+    assert.equal(await $('#previewStartInput').getAttribute('aria-label'), ja?'プレビューの開始位置（秒）':'Preview start')
+    assert.equal(await $('.preview-duration-row').getAttribute('aria-label'), ja?'プレビューの長さ':'Preview duration')
+    assert.deepEqual(await $('[data-preview-duration]').allTextContents(), ja?['3秒','5秒','10秒']:['3 sec','5 sec','10 sec'])
+    assert.equal(await $('[data-i18n="drawTextDesc"]').textContent(), ja?'動画に文字を重ねる':'Add text over the video')
+    assert.equal(await $('[data-node-id="scale-1"] [data-port="input"]').getAttribute('aria-label'), ja?'映像入力':'Video input')
+    await tap('#languageButton')
+  }
   const scale='.node-card[aria-label="Scale"]', trim='.node-card[aria-label="Trim"]'
   async function add(){
     if(mobile)await tap('#mobileAddButton')
@@ -55,12 +64,15 @@ run(async({p,$,tap,checkHit,pointer,pause,mobile,assert})=>{
     if(mobile&&await $('#mobileInspectorDoneButton').isVisible())await tap('#mobileInspectorDoneButton')
     await pause(550)
   }
-  const checkNodes=async()=>{
+  const checkNoOverlap=async()=>{
     const rects=await $('.node-card').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
     for(let i=0;i<rects.length;i++)for(const a of rects.slice(0,i)){
       const b=rects[i]
       assert(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top, 'Node overlap '+JSON.stringify([a,b]))
     }
+  }
+  const checkNodes=async()=>{
+    await checkNoOverlap()
     for(const el of await $(trim+','+scale).all())await checkHit(el)
   }
   await add()
@@ -85,11 +97,63 @@ run(async({p,$,tap,checkHit,pointer,pause,mobile,assert})=>{
   assert.equal(await $(trim).count(),2)
   await checkNodes()
   const select=$(trim).first().getByRole('button',{name:'Trim',exact:true})
-  await select.press('Enter')
-  await pause()
-  assert(await $(trim).first().evaluate(el=>el.classList.contains('selected')))
-  await close()
+  for(const key of ['Enter','Space']){
+    if(!mobile)await tap('#closeInspectorButton')
+    await select.press(key)
+    await $('#inspectorBody').waitFor()
+    assert(await $(trim).first().evaluate(el=>el.classList.contains('selected')))
+    await close()
+  }
   await $(trim).first().locator('[data-port="input"]').press('Space')
   await pause()
   assert.equal(await $('.node-port.pending').count(),1)
+  if(mobile)return
+
+  await p.keyboard.press('Escape')
+  await $('[data-node-id="input-1"] .node-select').press('Enter')
+  const video=path.resolve(__dirname,'../tests/fixtures/smoke-input.mp4')
+  await $('#fileInput').setInputFiles(video)
+  await p.waitForFunction(()=>document.querySelector('#outputFilenameInput').value==='smoke-input-filtered.mp4')
+  assert((await $('#commandCode').textContent()).endsWith("'smoke-input-filtered.mp4'"))
+  await $('#outputFilenameInput').fill("my clip")
+  await $('#outputFilenameInput').press('Tab')
+  assert.equal(await $('#outputFilenameInput').inputValue(),'my clip.mp4')
+  for (const shell of ['powershell','posix']) {
+    await $('#commandShell').selectOption(shell)
+    assert((await $('#commandCode').textContent()).endsWith("'my clip.mp4'"))
+  }
+
+  const positions=()=>$('.node-card').evaluateAll(cards=>Object.fromEntries(
+    cards.map(c=>[c.dataset.nodeId,[c.style.left,c.style.top]])))
+  const before=await positions()
+  const target=$('.node-card[data-node-id="input-1"]')
+  const inputs='.node-card[data-node-id^="input-"]'
+  async function dropFiles(names){
+    const count=await $(inputs).count()
+    await $('#fitGraphButton').click()
+    await target.evaluate((card,{bytes,names})=>{
+      const dataTransfer=new DataTransfer(), r=card.getBoundingClientRect()
+      for(const name of names){
+        dataTransfer.items.add(new File([new Uint8Array(bytes)],name,{type:'video/mp4'}))
+      }
+      card.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer,
+        clientX:r.x+r.width/2,clientY:r.y+r.height/2}))
+    },{bytes:[...fs.readFileSync(video)],names})
+    await p.waitForFunction(([selector,n])=>document.querySelectorAll(selector).length===n,[inputs,count+names.length])
+    await checkNoOverlap()
+  }
+  await dropFiles(['second.mp4'])
+  await tap('#undoButton')
+  assert.equal(await $(inputs).count(),1)
+  await tap('#redoButton')
+  assert.equal(await $(inputs).count(),2)
+  await checkNoOverlap()
+  await dropFiles(['third.mp4','fourth.mp4'])
+  await $('#paletteSearchInput').fill('')
+  await $('#fitGraphButton').click()
+  await $('[data-add-input="image"]').dragTo(target)
+  await p.waitForFunction(selector=>document.querySelectorAll(selector).length===5,inputs)
+  await checkNoOverlap()
+  const after=await positions()
+  for (const [id,position] of Object.entries(before)) assert.deepEqual(after[id],position,id+' moved')
 })
