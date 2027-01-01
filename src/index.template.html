@@ -1867,7 +1867,7 @@
         videoThumbs:new WeakMap(), videoThumbPending:new WeakSet(), videoThumbFailed:new WeakSet(),
         renderKind:'', fullRenderBlob:null, fullRenderUrl:'', fullRenderHash:'', fullRenderMs:null,
         outputFilename:'output.mp4', outputFilenameTouched:false, pendingRecovery:null,
-        autosaveTimer:0, autosaveBase:null, autosaveConflict:false, startingFresh:false,
+        autosaveTimer:0, autosaveBase:null, autosaveConflict:false, startingFresh:false, editedInTab:false,
         workspace:{viewport:{x:0,y:0,zoom:1},positions:{},initialized:false,fitQueued:false,graphWidth:650,graphHeight:420,pan:null,nodeDrag:null,marquee:null,connectionDrag:null,minimapVisible:true,minimapDrag:null,fileDragDepth:0,touchPoints:new Map(),pinch:null,suppressNodeClick:false,suppressPortClick:false}, selectedNodeIds:new Set(['input-1']), selectedEdgeId:''
       };
       const GRAPH_ZOOM_MIN=.4;
@@ -2036,8 +2036,9 @@
         if (event.key !== PROJECT_STORAGE_KEY && event.key !== null) return;
         if (state.pendingRecovery || readStorage(PROJECT_STORAGE_KEY) === state.autosaveBase) return;
         state.autosaveConflict = true;
-        // An idle tab has nothing to rescue. Warn only once this tab has edits.
-        if (state.autosaveTimer || !draftWarning.hidden) reportDraftSave(false);
+        // A browser can deliver another tab's write after our timer has finished,
+        // even with Web Locks. The edited graph may now exist only in this tab.
+        if (state.editedInTab || !draftWarning.hidden) reportDraftSave(false);
       });
 
       const GRAPH_SCHEMA_VERSION=4;
@@ -2141,6 +2142,7 @@
       }
       function scheduleAutosave({viewportOnly=false}={}){
         if (state.pendingRecovery || (viewportOnly && (state.startingFresh || state.autosaveConflict))) return;
+        if (!viewportOnly) state.editedInTab = true;
         if (state.autosaveConflict) return reportDraftSave(false);
         clearTimeout(state.autosaveTimer);
         state.autosaveTimer = setTimeout(saveAutosave, 120);

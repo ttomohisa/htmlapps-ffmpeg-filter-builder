@@ -46,6 +46,7 @@ async function check(browser, url) {
     assert.equal(await saved(a), null);
     await add(a, 'trim');
     const first = await waitForSave(a, 4);
+    assert.equal(await idle.isVisible('#draftWarning'), false);
     await idle.close();
     const b = await open();
     assert.ok(await b.isVisible('#recoveryBanner'));
@@ -110,6 +111,11 @@ async function check(browser, url) {
     await add(fresh, 'blur');
     const replacement = await waitForSave(fresh, 4);
     assert.deepEqual(types(JSON.parse(replacement)), ['input','scale','output','blur']);
+    // The previous writer has no timer left. A storage notification can still
+    // arrive after its save, so the replaced graph must remain recoverable.
+    await a.locator('#draftWarning').waitFor();
+    assert.deepEqual(types(await downloadGraph(a)), types(JSON.parse(latest)));
+    assert.equal(await saved(a), replacement);
     await fresh.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await fresh.reload();
     await fresh.waitForFunction(() => {
