@@ -52,10 +52,12 @@ async function check(browser, url) {
     for (const selector of ['.editor-grid', '#mobileActionBar', '.preview-panel', '.full-render-panel']) {
       assert.ok(await b.locator(selector).evaluate(el => el.inert), selector);
     }
-    const trim = b.locator('[data-add-node="trim"]');
-    await trim.click({force:true}); // Hit-test the inert panel with a real pointer.
-    await trim.focus();
-    assert.equal(await trim.evaluate(el => el === document.activeElement), false);
+    // Trim is inside a closed group. Try the same visible control a user
+    // would have to activate before reaching it, using a real pointer.
+    const filters = b.locator('summary[data-i18n="videoFilters"]');
+    await filters.click({force:true});
+    await filters.evaluate(el => el.focus());
+    assert.equal(await filters.evaluate(el => el.parentElement.open || el === document.activeElement), false);
     await b.keyboard.press('Delete');
     await b.keyboard.press('Control+z');
     await b.locator('#graphScroll').dispatchEvent('drop', {
