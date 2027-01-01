@@ -10,7 +10,7 @@ A browser-based FFmpeg filter graph editor for MP4 video. Build Video / Audio / 
 
 ![FFmpeg Filter Builder screenshot](assets/screenshot-en.png)
 
-> Version in this branch: **v1.2.6**. This stable release includes Multiple Input, PiP, Logo Overlay, BGM / Audio Mix, Graph Restore / Auto Relink, the desktop/mobile Graph Workspace, and ST / MT standalone builds.
+> Version in this branch: **v1.2.7**. This stable release includes Multiple Input, PiP, Logo Overlay, BGM / Audio Mix, Graph Restore / Auto Relink, the desktop/mobile Graph Workspace, and ST / MT standalone builds.
 
 ## 🚀 Live demo
 
@@ -61,10 +61,10 @@ Help and Reset keep the page behind them still. On short screens, scroll inside 
 
 1. Choose a task from **Recipes** or load an MP4 from the Input node. Recipes that need source dimensions or duration offer **Choose video & build graph**, so you can select the MP4 in the same step.
 2. Build the recipe graph or add filter nodes manually.
-3. Select a node to edit its settings. Connect compatible Video and Audio ports to change the processing order.
+3. Select a node to edit its settings. On desktop, reopen a closed Inspector by double-clicking a node or pressing Enter or Space on its selector. Connect compatible Video and Audio ports to change the processing order.
 4. Use **Preview** to check a 3, 5, or 10 second range without rendering the whole file.
 5. When the result looks correct, use **Full Render** to apply the same Graph to the complete video.
-6. Review the generated H.264 + AAC MP4, edit the output filename if necessary, and save it.
+6. Review the generated H.264 + AAC MP4, edit the output filename if necessary, and save it. The macOS / Linux and PowerShell commands use the same name. Both `/` and `\` become `-`, and the name ends in `.mp4`.
 
 ### Recipes
 
@@ -97,11 +97,18 @@ On smartphones, the Graph Canvas uses the available width and the main controls 
 
 ### Graph JSON and autosave
 
-**Save Graph JSON** exports the editable Graph project. **Load Graph JSON** restores it later.
+**Save Graph JSON** exports the editable Graph project. **Open Graph JSON** restores it later.
 
-Autosave stores the Graph, Input media metadata, and output filename in this browser's local storage. It does not store media bytes, absolute local paths, or rendered output. After restore, use **Re-select media in bulk** to choose the original files; matching filename and size are used to re-link Missing Inputs automatically. Dropping several files on the Canvas performs the same matching first, then adds only unmatched supported files as new Inputs.
+If the browser has an autosave, choose how to start before editing.
 
-## Current runtime (v1.2.6)
+- **Restore** opens the latest saved graph. Reselect the original media to continue.
+- **Start new** opens the default graph. Panning, zooming or closing the tab leaves the previous save intact. The first edit to the graph or output filename replaces it.
+
+If another tab saves first, autosave pauses in this tab. Use **Save Graph JSON** in the warning to keep your edits before reloading. If storage is full, you can also free up space and choose **Retry**.
+
+Autosave stores the Graph, Input media metadata, and output filename in this browser's local storage. It does not store media bytes, absolute local paths, or rendered output. After restore, use **Re-select media in bulk** to choose the original files; matching filename and size are used to re-link Missing Inputs automatically. Dropping several files on the Canvas performs the same matching first, then adds only unmatched supported files as new Inputs. Files and Inputs dropped from the palette use nearby free rows without moving earlier nodes.
+
+## Current runtime (v1.2.7)
 
 The default build pins the published Builder v1.10.2 ST/MT assets, correcting terminal video-frame duration and bounded-preview timing. Codec/catalog, graph schema, GPL runtime licensing, and offline boundaries are unchanged. The versioned sections below preserve earlier release history. See [runtime release verification](docs/BUILDER_V1_10_2_RELEASE.md).
 
@@ -257,14 +264,16 @@ After a PR is merged into `main`, the GitHub Pages workflow validates/builds the
 
 In Help, open **About this app** for the version, UTC build time, full app license and source address. This works even in a saved HTML file with no connection. **Copy version info** copies only public build details. Input and filenames stay out of the clipboard. Review the separate credits and licenses for bundled software or assets.
 
-## v1.2.6
+## v1.2.5
 
 New filters use the nearest free row without moving existing nodes. Node selection and ports are independent controls, and inspector fields have associated labels.
-
-After building, run `node scripts/verify-ux.cjs` with Playwright available to check desktop and phone widths.
 
 ## v1.2.6
 
 Closing an idle tab no longer overwrites another tab’s graph. If autosave fails, retry or save the graph as JSON. Video and audio ports are spaced apart and have larger targets when zoomed out.
 
-After building, run `node scripts/verify-ux.cjs` with Playwright available to check desktop and phone widths.
+## v1.2.7
+
+Autosave detects changes from other tabs and offers a JSON download in the warning. This update also fixes command filenames, Input placement, keyboard access to node settings, localized Preview controls and the English Draw Text description.
+
+After building, run `node scripts/verify-ux.cjs` and `node scripts/verify-recovery.cjs` with Playwright available to check desktop and phone interactions and recovery across tabs.

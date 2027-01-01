@@ -183,17 +183,30 @@ test('switching and dismissing mobile sheets clears the matching backdrops', () 
 });
 
 
-test('native keyboard clicks open Inspector on mobile only', () => {
+test('native keyboard clicks open Inspector on desktop and mobile', () => {
   // Native buttons generate click for Enter and Space. The Playwright check
   // also sends the real keystrokes to the rendered graph and its ports.
   assert.match(source, /<button class="node-select" type="button"/);
   for (const mobile of [true, false]) {
     const h = harness({mobile});
-    const target = { closest: selector => selector === '[data-node-id]' ? h.card : null };
+    const target = {
+      closest: selector => selector === '[data-node-id]' ? h.card : null,
+      matches: selector => selector === '.node-select'
+    };
     h.get('nodeLayer').dispatch('click', {target, detail:0});
     assert.equal(h.state.selectedNodeId, 'scale-2');
-    assert.equal(h.editor.classList.contains('inspector-collapsed'), !mobile);
+    assert.equal(h.editor.classList.contains('inspector-collapsed'), false);
   }
+});
+
+test('a desktop mouse click selects, a second opens the collapsed Inspector', () => {
+  const h = harness({mobile:false});
+  const layer = h.get('nodeLayer');
+  layer.dispatch('click', {target:h.card, detail:1});
+  assert.equal(h.state.selectedNodeId, 'scale-2');
+  assert.equal(h.editor.classList.contains('inspector-collapsed'), true);
+  layer.dispatch('click', {target:h.card, detail:2});
+  assert.equal(h.editor.classList.contains('inspector-collapsed'), false);
 });
 
 test('entering mobile exits floating mode and returning to desktop resets sheets', () => {

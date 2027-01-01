@@ -781,9 +781,11 @@
     .metric span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font-size:8.5px; }
     .metric strong { display:block; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px; }
     .recovery-banner { display:none; align-items:flex-start; justify-content:space-between; gap:14px; margin:0 0 16px; padding:12px 14px; border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line)); border-radius:12px; background:var(--accent-soft); }
-    .recovery-banner.show { display:flex; }
-    .recovery-banner strong { display:block; color:var(--accent); font-size:12px; }
-    .recovery-banner p { margin:2px 0 0; color:var(--muted); font-size:10px; }
+    .recovery-banner.show { display:flex; scroll-margin-top:calc(var(--header-height) + 10px); }
+    .recovery-banner strong { display:block; color:var(--accent); font-size:15px; }
+    .recovery-banner p { margin:4px 0 0; font-size:13px; line-height:1.5; }
+    .main > [inert] { opacity:.55; }
+    .mobile-action-bar[inert] { display:none; }
     .recovery-actions { display:flex; flex:0 0 auto; gap:6px; }
     .recipe-panel { margin:0 0 16px; padding:14px 16px; border:1px solid var(--line); border-radius:14px; background:var(--surface); box-shadow:var(--shadow-sm); }
     .recipe-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:10px; }
@@ -1081,7 +1083,7 @@
     .draft-warning { display:flex; align-items:center; gap:10px; flex-wrap:wrap; grid-column:1/-1; min-width:0; margin:8px 0; padding:9px 12px; border:1px solid #cc852a; border-radius:8px; color:#713c04; background:#fff6e4; font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
     .draft-warning[hidden] { display:none; }
     .draft-warning span { flex:1 1 16em; min-width:0; }
-    .draft-warning button { font:inherit; font-weight:600; border:1px solid currentColor; background:transparent; color:inherit; border-radius:6px; padding:5px 10px; min-height:40px; cursor:pointer; }
+    .draft-warning button { font:inherit; font-weight:600; border:1px solid currentColor; background:transparent; color:inherit; border-radius:6px; padding:5px 10px; min-height:44px; cursor:pointer; }
     .draft-warning button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
     @media print { .draft-warning { display:none; } }
   </style>
@@ -1126,12 +1128,13 @@
     </div>
 
     <div class="draft-warning" id="draftWarning" hidden>
-          <span role="alert" data-i18n="draftWarning">手順を自動保存できません。再試行するか、Graph JSONを保存してください。</span>
-          <button type="button" id="retryDraft" data-i18n="retryDraft">再試行</button>
-        </div>
-        <div class="recovery-banner" id="recoveryBanner" role="status">
-      <div><strong data-i18n="recoveryTitle">前回のGraphがあります</strong><p><span data-i18n="recoveryBody">前回編集したGraphを復元できます。素材ファイルは保存していないため、復元後にもう一度選択してください。</span> <span id="recoveryMeta"></span></p></div>
-      <div class="recovery-actions"><button class="button" id="discardRecoveryButton" type="button" data-i18n="discardRecovery">破棄</button><button class="button primary" id="restoreRecoveryButton" type="button" data-i18n="restoreRecovery">復元</button></div>
+      <span role="alert" data-i18n="draftWarning">自動保存できません。再試行するか、Graph JSONを保存してください。復元時に素材の再選択が必要です。</span>
+      <button type="button" id="retryDraft" data-i18n="retryDraft">再試行</button>
+      <button type="button" id="saveDraftGraph" data-i18n="saveGraph">Graph JSONを保存</button>
+    </div>
+    <div class="recovery-banner" id="recoveryBanner" role="status">
+      <div><strong data-i18n="recoveryTitle">前回のGraphがあります</strong><p><span data-i18n="recoveryBody">編集する前に選んでください。復元後は素材を再選択してください。新規で開始すると、最初の編集で前回の自動保存が置き換わります。</span> <span id="recoveryMeta"></span></p></div>
+      <div class="recovery-actions"><button class="button" id="discardRecoveryButton" type="button" data-i18n="discardRecovery">新規で開始</button><button class="button primary" id="restoreRecoveryButton" type="button" data-i18n="restoreRecovery">復元</button></div>
     </div>
 
     <div class="graph-workspace-backdrop" id="graphWorkspaceBackdrop" aria-hidden="true"></div>
@@ -1146,7 +1149,7 @@
             <span class="graph-status" id="graphStatus" data-i18n="graphChecking">Graphを確認中</span><span class="connect-hint" id="connectHint" data-i18n="connectHint">ポートから反対側のポートへドラッグして接続します。</span>
           </div>
           <div class="graph-toolbar-right">
-            <div class="graph-toolbar-group" aria-label="Graph history">
+            <div class="graph-toolbar-group" role="group" aria-label="編集履歴" data-i18n-aria-label="graphHistory">
               <button class="graph-tool-button icon-only" id="undoButton" type="button" disabled data-i18n-title="undo" data-i18n-aria-label="undo" title="元に戻す" aria-label="元に戻す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M5 12h8a6 6 0 0 1 6 6"/></svg></button>
               <button class="graph-tool-button icon-only" id="redoButton" type="button" disabled data-i18n-title="redo" data-i18n-aria-label="redo" title="やり直す" aria-label="やり直す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 7 5 5-5 5"/><path d="M19 12h-8a6 6 0 0 0-6 6"/></svg></button>
             </div>
@@ -1154,7 +1157,7 @@
             <button class="graph-tool-button" id="fitGraphButton" type="button" data-i18n="fitGraph">全体表示</button>
             <button class="graph-tool-button icon-only" id="toggleMinimapButton" type="button" data-i18n-title="toggleMinimap" data-i18n-aria-label="toggleMinimap" title="MiniMapを表示/非表示" aria-label="MiniMapを表示/非表示" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7 9h3v3H7zM14 8h3v2h-3zM13 14h4v2h-4z"/></svg></button>
             <button class="graph-tool-button icon-only" id="toggleGraphSizeButton" type="button" data-i18n-title="expandGraphCanvas" data-i18n-aria-label="expandGraphCanvas" title="Canvasを拡大" aria-label="Canvasを拡大" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
-            <div class="graph-zoom-control" role="group" aria-label="Graph zoom">
+            <div class="graph-zoom-control" role="group" aria-label="グラフの拡大と縮小" data-i18n-aria-label="graphZoom">
               <button class="graph-tool-button icon-only" id="zoomOutButton" type="button" data-i18n-title="zoomOut" data-i18n-aria-label="zoomOut" title="縮小" aria-label="縮小"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
               <button class="graph-tool-button graph-zoom-readout" id="zoomResetButton" type="button" data-i18n-title="zoomReset" data-i18n-aria-label="zoomReset" title="100%に戻す" aria-label="100%に戻す">100%</button>
               <button class="graph-tool-button icon-only" id="zoomInButton" type="button" data-i18n-title="zoomIn" data-i18n-aria-label="zoomIn" title="拡大" aria-label="拡大"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
@@ -1167,7 +1170,7 @@
         <div class="graph-popover recipe-popover" id="recipePopover" hidden>
           <div class="graph-popover-head"><div><strong data-i18n="recipeTitle">かんたんレシピ</strong><span data-i18n="recipeBody">やりたい処理を選ぶと、実際のGraphへ展開します。あとから各ノードを自由に編集できます。</span></div><button class="graph-tool-button icon-only" type="button" data-close-popover="recipePopover" data-i18n-title="close" data-i18n-aria-label="close" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
           <div class="recipe-popover-body">
-            <select class="recipe-select" id="recipeSelect" aria-label="Recipe">
+            <select class="recipe-select" id="recipeSelect" aria-label="レシピ" data-i18n-aria-label="recipeLabel">
               <optgroup data-i18n-label="recipeGroupSize" label="サイズ・向き">
                 <option value="resize720" data-i18n="recipeResize720">720pへ縮小</option><option value="resize1080" data-i18n="recipeResize1080">1080pへ縮小</option><option value="squareCrop" data-i18n="recipeSquareCrop">正方形にCrop</option><option value="vertical" data-i18n="recipeVertical">縦動画へ変換</option><option value="blurBackground" data-i18n="recipeBlurBackground">背景ぼかし縦動画</option><option value="horizontal" data-i18n="recipeHorizontal">16:9横動画へ変換</option><option value="squareBlur" data-i18n="recipeSquareBlur">背景ぼかし正方形</option><option value="rotate" data-i18n="recipeRotate">90°回転</option><option value="mirror" data-i18n="recipeMirror">左右反転</option><option value="fps30" data-i18n="recipeFps30">30fpsに揃える</option>
               </optgroup>
@@ -1178,7 +1181,7 @@
                 <option value="trim10" data-i18n="recipeTrim10">最初の10秒を切り出す</option><option value="speedHalf" data-i18n="recipeSpeedHalf">0.5倍速</option><option value="speed1_5" data-i18n="recipeSpeed1_5">1.5倍速</option><option value="speed2x" data-i18n="recipeSpeed2x">2倍速</option><option value="normalize" data-i18n="recipeNormalize">音量を整える</option><option value="bgm" data-i18n="recipeBgm">BGMを追加</option><option value="replaceAudio" data-i18n="recipeReplaceAudio">音声をBGMに置き換える</option>
               </optgroup>
             </select>
-            <div class="mobile-recipe-grid" id="mobileRecipeGrid" aria-label="Recipe"></div>
+            <div class="mobile-recipe-grid" id="mobileRecipeGrid" role="group" aria-label="レシピ" data-i18n-aria-label="recipeLabel"></div>
             <div class="recipe-apply-area">
               <strong class="recipe-selection-title" id="recipeSelectionTitle"></strong>
               <div class="recipe-description" id="recipeDescription"></div>
@@ -1394,7 +1397,7 @@
       </section>
     </div>
 
-    <nav class="mobile-action-bar" id="mobileActionBar" aria-label="Graph actions">
+    <nav class="mobile-action-bar" id="mobileActionBar" aria-label="Graph操作" data-i18n-aria-label="graphActions">
       <button class="mobile-action-button recipe" id="mobileRecipeButton" type="button" aria-expanded="false" aria-controls="recipePopover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h5M8 16h7"/></svg><span data-i18n="mobileRecipe">Recipe</span></button>
       <button class="mobile-action-button" id="mobileAddButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="mobileAdd">追加</span></button>
       <button class="mobile-action-button" id="mobileUndoButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8 5 12l4 4"/><path d="M6 12h7a5 5 0 0 1 5 5"/></svg><span data-i18n="mobileUndo">戻す</span></button>
@@ -1422,14 +1425,14 @@
             <div class="preview-controls">
               <div class="preview-control">
                 <div class="preview-control-label"><span data-i18n="previewStartLabel">開始位置</span><span id="previewStartMax">0:00</span></div>
-                <label class="preview-start-control"><input id="previewStartInput" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="Preview start"><span data-i18n="secondsUnit">秒</span></label>
+                <label class="preview-start-control"><input id="previewStartInput" type="number" min="0" step="0.1" value="0" inputmode="decimal" aria-label="プレビューの開始位置（秒）" data-i18n-aria-label="previewStartAria"><span data-i18n="secondsUnit">秒</span></label>
               </div>
               <div class="preview-control">
                 <div class="preview-control-label"><span data-i18n="previewDurationLabel">確認する長さ</span><span data-i18n="previewWindowHint">FFmpeg処理範囲</span></div>
-                <div class="preview-duration-row" role="group" aria-label="Preview duration">
-                  <button class="preview-duration-button" type="button" data-preview-duration="3">3 sec</button>
-                  <button class="preview-duration-button active" type="button" data-preview-duration="5">5 sec</button>
-                  <button class="preview-duration-button" type="button" data-preview-duration="10">10 sec</button>
+                <div class="preview-duration-row" role="group" aria-label="プレビューの長さ" data-i18n-aria-label="previewDurationAria">
+                  <button class="preview-duration-button" type="button" data-preview-duration="3" data-i18n="preview3Seconds">3秒</button>
+                  <button class="preview-duration-button active" type="button" data-preview-duration="5" data-i18n="preview5Seconds">5秒</button>
+                  <button class="preview-duration-button" type="button" data-preview-duration="10" data-i18n="preview10Seconds">10秒</button>
                 </div>
               </div>
             </div>
@@ -1443,12 +1446,12 @@
             </div>
           </div>
           <div>
-            <div class="command-tabs" role="tablist" aria-label="Compiler output">
+            <div class="command-tabs" role="tablist" aria-label="コマンドと処理設定" data-i18n-aria-label="compilerOutput">
               <button class="command-tab active" id="commandTab" type="button" role="tab" aria-selected="true" data-compiler-tab="command" data-i18n="commandTab">FFmpeg command</button>
               <button class="command-tab" id="requestTab" type="button" role="tab" aria-selected="false" data-compiler-tab="request" data-i18n="requestTab">Browser request</button>
             </div>
             <div class="command-card">
-              <div class="command-head"><strong id="compilerOutputTitle" data-i18n="commandTitle">生成FFmpegコマンド</strong><select id="commandShell" aria-label="Shell"><option value="posix">macOS / Linux</option><option value="powershell">PowerShell</option></select><button class="copy-command" id="copyCommandButton" type="button" data-i18n="copyCommand">コピー</button></div>
+              <div class="command-head"><strong id="compilerOutputTitle" data-i18n="commandTitle">生成FFmpegコマンド</strong><select id="commandShell" aria-label="シェル" data-i18n-aria-label="shellLabel"><option value="posix">macOS / Linux</option><option value="powershell">PowerShell</option></select><button class="copy-command" id="copyCommandButton" type="button" data-i18n="copyCommand">コピー</button></div>
               <code class="command-code" id="commandCode">—</code>
               <p id="desktopFontHint" data-i18n="desktopFontHint" class="desktop-font-hint" hidden>Draw TextをPCで実行する場合は、MPLUS1p-Regular.ttfをFFmpeg実行フォルダに置いてください。</p>
             </div>
@@ -1457,8 +1460,8 @@
               <div class="compiler-chip"><span data-i18n="edgeCount">Edges</span><strong id="edgeCount">—</strong></div>
               <div class="compiler-chip"><span data-i18n="filterChain">Browser filter</span><strong id="filterChainValue">—</strong></div>
               <div class="compiler-chip"><span data-i18n="outputLabel">Output label</span><strong id="outputLabelValue">—</strong></div>
-              <div class="compiler-chip"><span data-i18n="graphHashLabel">Graph hash</span><strong id="graphHashValue">—</strong></div>
-              <div class="compiler-chip"><span data-i18n="previewCacheLabel">Preview cache</span><strong id="previewCacheValue">—</strong></div>
+              <div class="compiler-chip"><span data-i18n="graphHashLabel">グラフのハッシュ</span><strong id="graphHashValue">—</strong></div>
+              <div class="compiler-chip"><span data-i18n="previewCacheLabel">プレビューキャッシュ</span><strong id="previewCacheValue">—</strong></div>
               <div class="compiler-chip"><span data-i18n="runtimeLabel">Runtime</span><strong id="previewVariantValue">—</strong></div>
             </div>
             <div class="preview-error" id="previewError" role="alert"><strong data-i18n="previewErrorTitle">プレビューできませんでした</strong><span id="previewErrorMessage"></span></div>
@@ -1546,7 +1549,8 @@
     <div class="dialog-body">
       <!-- APP:HELP:BEGIN -->
       <h3 data-i18n="helpBasicsTitle">基本操作</h3>
-      <p data-i18n="graphSaveHelp">自動保存の警告が出たら、再試行するかGraph JSONを保存してください。編集していないタブを閉じても、別タブの保存内容は変わりません。</p>
+      <p data-i18n="graphSaveHelp">編集前に「復元」か「新規で開始」を選びます。新規で始めても、表示の移動や拡大・縮小だけでは前回の自動保存は変わりません。最初の編集で置き換わります。</p>
+      <p data-i18n="graphConflictHelp">別のタブが先に保存した場合は上書きを止めます。「Graph JSONを保存」でこのタブの作業を残してから再読み込みしてください。容量不足などで保存できない場合は、空き容量を確保して再試行できます。</p>
 
       <ol>
         <li data-i18n="helpStep1">InputノードでMP4動画を読み込みます。ブラウザで映像を表示できる場合は、先頭付近のサムネイルが表示されます。ファイルは外部へ送信されません。</li>
@@ -1554,16 +1558,19 @@
         <li data-i18n="helpStep3">必要なら展開されたノードを編集し、「プレビューを更新」で結果を確認します。</li>
         <li data-i18n="helpStep4">問題なければ「動画を書き出す」で動画全体へ同じGraphを適用し、完了後に保存します。</li>
       </ol>
+      <p data-i18n="helpCanvasDrop">素材をドロップすると、一致する未選択の素材を再設定し、残りは空いている位置に追加します。</p>
+      <p data-i18n="helpOutputName">ファイル名を変更すると、macOS / LinuxとPowerShellのコマンドにも同じMP4名が反映されます。</p>
       <p data-i18n="helpMobileWorkspace">スマートフォンでは下部のRecipeからレシピを選べます。ノードをタップするかEnter / Spaceで設定を開き、「完了」で閉じます。選択ノードの入力接続は「その他」→「入力を切断」で外せます（元に戻す対応）。</p>
       <h3 data-i18n="helpGraphTitle">Graphの制約</h3>
       <ul>
-        <li data-i18n="helpGraph1">v0.8.0はVideo / Audio / Textの型付きGraphをRecipeから生成し、同じGraphをPreviewとFull Renderに使います。</li>
+        <li data-i18n="helpGraph1">Video / Audio / Textの型付きGraphをRecipeまたはNodeから作り、同じGraphをPreviewとFull Renderに使います。</li>
         <li data-i18n="helpGraph2">Cycle、未接続branch、1つのportへの複数接続は拒否します。</li>
         <li data-i18n="helpGraph3">SplitのA/BとOverlayのMAIN/OVERを使ってbranchを明示的に接続します。</li>
         <li data-i18n="helpDesktopFont">Draw Text入りのFFmpegコマンドをPCで実行する場合は、MPLUS1p-Regular.ttfを実行フォルダに置いてください。コピー欄ではmacOS / LinuxとPowerShellの書式を切り替えられます。</li>
       </ul>
       <h3 data-i18n="helpKeyboardTitle">キーボード操作</h3>
       <ul>
+        <li data-i18n="helpKeyboardNode">ノードを選ぶボタンでEnterまたはSpaceを押すと、ノード設定が開きます。</li>
         <li data-i18n="helpKeyboard1">Delete / Backspaceで選択したノードまたは接続を削除します。</li>
         <li data-i18n="helpKeyboard2">Ctrl / Cmd + Zで元に戻し、Ctrl / Cmd + Shift + Z または Ctrl / Cmd + Yでやり直します。</li>
         <li data-i18n="helpKeyboard3">矢印キーで選択ノードを1px移動し、Shift + 矢印キーで10px移動します。</li>
@@ -1577,7 +1584,7 @@
       </ul>
       <h3 data-i18n="helpPrivacyTitle">プライバシー</h3>
       <p data-i18n="helpPrivacyBody">素材ファイル・Graph・テキスト・設定・生成結果はブラウザー内だけで処理します。FFmpeg runtimeと標準フォントもHTMLへ埋め込まれ、実行時にGitHub・Google Fonts・CDNへアクセスしません。</p>
-      <h3 data-i18n="helpNotesTitle">v0.8.0の範囲</h3>
+      <h3 data-i18n="helpNotesTitle">現在の範囲</h3>
       <ul>
         <li data-i18n="helpNote1">Recipeは実際のノードへ展開します。Graph JSONには素材のファイル名・サイズなどの情報だけを保存し、ファイル本体やローカルパスは保存しません。再読込後は「素材をまとめて再選択」から元ファイルを選ぶと一致するInputへ自動で戻せます。</li>
         <li data-i18n="helpNote2">Full RenderはPreviewと同じGraphを動画全体へ適用し、H.264 / AAC MP4としてブラウザー内で生成します。生成結果は明示的に保存できます。</li>
@@ -1787,22 +1794,28 @@
           brandMeta:'レシピ対応・ノード編集・Previewから書き出し', helpTitle:'使い方と注意事項', close:'閉じる',
           introTitle:'動画フィルターを組み立てる', lead:'レシピで処理を組み立て、必要なところを編集できます。仕上がりを確認してから、動画全体を書き出せます。', localBadge:'完全ローカル処理',
           mtUnavailableTitle:'高速版を利用できない環境です。', mtUnavailableBody:'標準版を使用するか、高速版に必要な配信設定が有効なHTTPS環境で開いてください。',
-          recoveryTitle:'前回のGraphがあります', recoveryBody:'前回編集したGraphを復元できます。素材ファイルは保存していないため、復元後にもう一度選択してください。', restoreRecovery:'復元', discardRecovery:'破棄', recoveryRestored:'前回のGraphを復元しました。必要な素材ファイルをもう一度選択してください。', recoveryDiscarded:'前回のGraphを破棄しました。',
+          recoveryTitle:'前回のGraphがあります', recoveryBody:'編集する前に選んでください。復元後は素材を再選択してください。新規で開始すると、最初の編集で前回の自動保存が置き換わります。', restoreRecovery:'復元', discardRecovery:'新規で開始', recoveryRestored:'前回のGraphを復元しました。必要な素材ファイルをもう一度選択してください。', recoveryDiscarded:'新規で開始しました。前回の自動保存は最初の編集まで残ります。',
           recipeToolbar:'Recipe', recipeTitle:'かんたんレシピ', recipeBody:'やりたい処理を選ぶと、実際のGraphへ展開します。あとから各ノードを自由に編集できます。', applyRecipe:'Graphへ展開', applyRecipeWithVideo:'動画を選んでGraphへ展開', recipeGroupSize:'サイズ・向き', recipeGroupVisual:'合成・見た目', recipeGroupTimeAudio:'時間・音声', recipeResize720:'720pへ縮小', recipeResize1080:'1080pへ縮小', recipeSquareCrop:'正方形にCrop', recipeVertical:'縦動画へ変換', recipeHorizontal:'16:9横動画へ変換', recipeSquareBlur:'背景ぼかし正方形', recipeRotate:'90°回転', recipeMirror:'左右反転', recipeFps30:'30fpsに揃える', recipeFade:'Fade In / Out', recipeWatermark:'Watermark', recipeLogo:'ロゴを重ねる', recipePip:'Picture in Picture', recipeBlurBackground:'背景ぼかし縦動画', recipeTitleCenter:'中央タイトル', recipeGrayscale:'モノクロ', recipeSharpen:'少しシャープ', recipeTrim10:'最初の10秒を切り出す', recipeSpeedHalf:'0.5倍速', recipeSpeed1_5:'1.5倍速', recipeSpeed2x:'2倍速', recipeNormalize:'音量を整える', recipeBgm:'BGMを追加', recipeReplaceAudio:'音声をBGMに置き換える', recipeResize720Desc:'横幅を最大1280pxへ縮小し、縦横比は維持します。小さい動画は拡大しません。', recipeResize1080Desc:'横幅を最大1920pxへ縮小し、縦横比は維持します。小さい動画は拡大しません。', recipeSquareCropDesc:'入力動画の短辺に合わせ、中央を正方形にCropします。動画を選ぶとサイズに合わせて自動設定します。', recipeVerticalDesc:'1080×1920の縦キャンバスへ収まるよう縮小・拡大し、余白を追加します。', recipeHorizontalDesc:'1920×1080の16:9キャンバスへ収まるよう縮小・拡大し、余白を追加します。', recipeSquareBlurDesc:'1080×1080の正方形へ、ぼかした背景と中央の前景を組み合わせます。', recipeRotateDesc:'映像を右へ90°回転します。Audioはそのまま保持します。', recipeMirrorDesc:'映像を左右反転します。Audioはそのまま保持します。', recipeFps30Desc:'映像を30fpsへ揃えます。Audioはそのまま保持します。', recipeFadeDesc:'映像とAudioの両方へ1秒のFade In / Outを追加します。動画を選ぶと終了位置を自動設定します。', recipeWatermarkDesc:'右下へテキスト透かしを追加します。文字・色・位置はDraw Textノードで変更できます。', recipeLogoDesc:'PNG / JPEG画像をロゴとしてMain Inputの上へ重ねます。画像が未選択ならMissing Inputを作成し、あとから割り当てられます。', recipePipDesc:'Main Inputの上へ2本目のVideo Inputを小さく重ねます。2本目が未選択ならMissing Inputとして作成し、あとから動画を割り当てられます。', recipeBlurBackgroundDesc:'同じ動画から背景branchを拡大・Crop・Blurし、前景branchを中央へ重ねて1080×1920へします。', recipeTitleCenterDesc:'動画の中央へ背景付きのタイトルを最初の5秒間表示します。文字や表示時間はDraw Textノードで変更できます。', recipeGrayscaleDesc:'彩度を0にしてモノクロ映像にします。', recipeSharpenDesc:'unsharpを弱めに適用し、輪郭を少し強調します。', recipeTrim10Desc:'動画とAudioの先頭10秒だけを残します。', recipeSpeedHalfDesc:'映像を0.5倍速にし、Audioも同期します。', recipeSpeed1_5Desc:'映像を1.5倍速にし、Audioも同期します。', recipeSpeed2xDesc:'映像を2倍速にし、Audioもatempoで同期します。', recipeNormalizeDesc:'映像はそのまま、Audioへloudnormを追加して音量を整えます。', recipeBgmDesc:'Main動画の音声にBGMを重ねます。BGMは既定で-12 dB、Mix前に48 kHzへ揃えます。Main音声またはBGMの長い方までMixしたあと、動画の長さで切り揃えます。Main動画が無音ならBGMだけを動画の長さに合わせます。', recipeReplaceAudioDesc:'Main動画の元音声を使わず、選んだAudio Inputを出力音声にします。BGMが動画より長い場合は動画の長さで切り出します。', recipeApplied:'RecipeをGraphへ展開しました。', recipeLimitNote:'動画サイズや長さが必要なRecipeも、先に読み込む必要はありません。「動画を選んでGraphへ展開」からそのまま選べます。PiP・ロゴ・BGMの2つ目の素材はあとから割り当てられます。', recipeLogoNeedsImage:'ロゴ用のPNG / JPEG画像をImage Inputへ割り当ててください。', recipePipNeedsSecondVideo:'Picture in Picture用の2本目の動画をInputへ割り当ててください。', recipeBgmNeedsAudio:'BGM用のAudio Inputへ音声ファイルを割り当ててください。', recipeReplaceAudioNeedsAudio:'置き換える音声をAudio Inputへ割り当ててください。',
           saveGraph:'Graph JSONを保存', loadGraph:'Graph JSONを開く', relinkInputs:'素材をまとめて再選択', graphSaved:'Graph JSONを保存しました。', graphLoaded:'Graph JSONを読み込みました。', graphLoadedAutoRelinked:'Graph JSONを読み込み、{count}個の素材を自動で再関連付けしました。', graphLoadFailed:'Graph JSONを読み込めませんでした。ファイル内容を確認してください。', autosaveLabel:'自動保存', autosaveLocal:'この端末内',
 
           inputAssets:'Input', inputVideo:'動画', inputVideoDesc:'MP4動画をInputとして追加', inputAudio:'音声', inputAudioDesc:'MP3 / WAV / M4A / FLAC / OGG / OpusをInputとして追加', inputImage:'画像', inputImageDesc:'PNG / JPEG画像をInputとして追加', addInput:'素材を追加', replaceInput:'ファイルを変更', setMainInput:'メイン素材に設定', mainInput:'メイン素材', inputFileMissing:'ファイルを選択してください。', inputAdded:'Inputを追加しました。', inputReplaced:'Inputのファイルを変更しました。', inputRemoved:'Inputからファイルを外しました。', mainInputChanged:'メイン素材を変更しました。', inputDeleted:'Inputを削除しました。', inputDeleteUnavailable:'最後のInputは削除できません。', videoInput:'Video Input', audioInput:'Audio Input', imageInput:'Image Input', mediaInput:'Media Input', inputFileTypeMismatch:'選択したファイルの種類がInputと一致しません。', inputDropTitle:'ファイルをここにドロップ', inputDropSub:'またはクリックしてファイルを選択', inputKindVideo:'動画', inputKindAudio:'音声', inputKindImage:'画像', deleteInput:'Inputを削除', inputConnectionInfo:'Videoは丸いポート、Audioはひし形のポートから接続します。素材の種類に応じて利用できるポートだけを表示します。', inputUnbound:'ファイル未選択', canvasDropTitle:'素材をCanvasへ追加', canvasDropSub:'動画・音声・画像をまとめてドロップできます。Missing Inputと一致する素材は自動で再関連付けします。', canvasDropUnsupported:'対応していないファイルは追加しませんでした。', canvasDropPartial:'{count}個の素材を追加しました。{skipped}個は対応していないためスキップしました。', canvasDropAdded:'{count}個の素材を追加しました。', canvasDropRelinked:'{count}個の素材を自動で再関連付けしました。', canvasDropRelinkedAdded:'{relinked}個を再関連付けし、{added}個を新しいInputとして追加しました。', inputMissingBadge:'素材を再選択', inputMissingTitle:'素材を再選択してください', inputMissingHint:'Graphには素材情報だけ保存されています。元ファイルを選び直すか、複数ある場合は「素材をまとめて再選択」で一括選択できます。ファイル名とサイズが一致するInputへ自動で再関連付けします。', graphLoadedMissing:'Graphを開きました。{count}個の素材を再選択してください。', recoveryRestoredMissing:'Graphを復元しました。{count}個の素材を再選択してください。', recoveryRestoredAutoRelinked:'Graphを復元し、{count}個の素材を自動で再関連付けしました。', inputRelinked:'Inputに素材を再関連付けしました。', inputRelinkBatchDone:'{count}個の素材を自動で再関連付けしました。', inputRelinkBatchPartial:'{count}個を再関連付けしました。残り{remaining}個は元ファイルを選択してください。', inputRelinkNoMatch:'一致するMissing Inputが見つかりませんでした。ファイル名とサイズを確認してください。',
           paletteTitle:'フィルター', paletteBody:'選択ノードの後ろへ追加します。', filterSearchPlaceholder:'フィルターを検索', filterSearchEmpty:'一致するフィルターがありません。', clearSearch:'検索をクリア', videoFilters:'Video filters', textFilters:'Text', complexFilters:'Complex graph', audioFilters:'Audio filters', drawTextDesc:'動画に文字を重ねる', audioTrimDesc:'音声の時間範囲を切り出す', volumeDesc:'音量をdBで調整する', audioFadeDesc:'音声をフェードイン・アウト', audioSpeedDesc:'音声の再生速度を変える', highpassDesc:'低い周波数を抑える', lowpassDesc:'高い周波数を抑える', normalizeDesc:'ラウドネスを整える', audioSplitDesc:'音声を2つのbranchへ分ける', audioMixDesc:'2つの音声branchをmixする', splitDesc:'映像を2つのbranchへ分ける', overlayDesc:'2つのbranchを重ねて合流する', trimDesc:'時間範囲を切り出す', speedDesc:'動画の再生速度を変える', fpsDesc:'フレームレートを揃える', cropDesc:'画面の一部を切り出す', scaleDesc:'出力サイズを変更する', padDesc:'余白を追加する', rotateDesc:'90° / 180°回転する', flipDesc:'左右・上下を反転する', aspectDesc:'表示アスペクト比を指定する', colorDesc:'明るさ・コントラスト・彩度を調整', hueDesc:'色相と彩度を調整する', blurDesc:'映像をぼかす', sharpenDesc:'輪郭をくっきりさせる', fadeDesc:'フェードイン・アウト', historyTitle:'Graph操作', graphActions:'Graph操作', graphActionsBody:'保存・読み込み・初期化をまとめています。', resetLabel:'Graph', undo:'元に戻す', redo:'やり直す', resetGraph:'初期化', resetConfirmTitle:'Graphを初期化しますか？', resetConfirmMessage:'現在のGraphを初期状態へ戻します。この操作は実行後に元に戻せます。', resetConfirmAction:'初期化する', cancel:'キャンセル', runtimeLabel:'Runtime',
           graphTitle:'Graph Canvas', toggleMinimap:'MiniMapを表示/非表示', minimapTitle:'Graph MiniMap', minimapOverview:'全体図', graphBody:'Canvasを移動・拡大しながら、処理の流れを編集できます。', fitGraph:'全体表示', expandGraphCanvas:'Graph Canvasを浮かせて拡大', restoreGraphCanvas:'拡大表示を閉じる', zoomOut:'縮小', zoomReset:'100%に戻す', zoomIn:'拡大', graphChecking:'Graphを確認中', graphValid:'Graphは有効です', graphInvalid:'Graphに問題があります', connectHint:'ポートから反対側のポートへドラッグして接続します。', connectFrom:'接続できるVideoポートへ線をドロップしてください。', connectFromAudio:'接続できるAudioポートへ線をドロップしてください。', disconnectInput:'入力を切断', graphAriaLabel:'FFmpeg filter graph canvas', togglePalette:'フィルターを表示', closePalette:'フィルターを閉じる', toggleInspector:'ノード設定を表示', closeInspector:'ノード設定を閉じる', mobileRecipe:'レシピ', mobileAdd:'追加', mobileUndo:'戻す', mobileFit:'全体', mobileMore:'その他', mobilePreview:'プレビュー', mobileDone:'完了', mobileClose:'閉じる',
-          inspectorTitle:'ノード設定', inspectorBody:'選択中のノードを編集します。', selectNode:'Graph上のノードを選択してください。', selectedNodes:'{count}個のNodeを選択中', nodeActions:'ノード操作', deleteNode:'ノードを削除', inputNode:'Input', outputNode:'Output', videoPort:'Video', audioPort:'Audio',
+          inspectorTitle:'ノード設定', inspectorBody:'選択中のノードを編集します。', selectNode:'Graph上のノードを選択してください。', selectedNodes:'{count}個のNodeを選択中', nodeActions:'ノード操作', deleteNode:'ノードを削除', inputNode:'Input', outputNode:'Output', videoPort:'映像', audioPort:'音声',
           dropTitle:'MP4をここにドロップ', dropSub:'またはクリックしてファイルを選択', removeFile:'ファイルを外す', noFile:'動画が未選択です。', inputInfo:'入力ファイル',
           advancedOptions:'詳細設定', compiledFilter:'生成されるfilter', filterHelp:'このノードはFFmpegのvideo filterへ変換されます。', trimStart:'開始', trimDuration:'長さ', trimHelp:'trim + setptsを生成します。Builder v1.10.2ではDesktop commandとBrowser Previewの両方で利用できます。', speedRate:'速度', speedHelp:'映像のPTSを変更します。「音声も同期」がONなら同じ倍率のatempoをAudio chainへ自動適用します。', speedSyncAudio:'音声も同期する', fpsValue:'FPS', fpsHelp:'一定フレームレートへ変換します。', scaleWidth:'出力幅', scaleHint:'高さは縦横比を維持して自動計算', cropWidth:'幅', cropHeight:'高さ', cropX:'X', cropY:'Y', cropHint:'H.264出力のため幅・高さは偶数にしてください。', padWidth:'出力幅', padHeight:'出力高さ', padX:'左余白', padY:'上余白', padColor:'余白色', padHelp:'入力映像より大きいキャンバスへ配置します。', rotateMode:'回転方向', rotateClock:'右へ90°', rotateCounter:'左へ90°', rotate180:'180°', flipMode:'反転方向', flipHorizontal:'左右反転', flipVertical:'上下反転', aspectNumerator:'横', aspectDenominator:'縦', aspectHelp:'ピクセル数は変えず、表示アスペクト比だけを指定します。', brightness:'明るさ', contrast:'コントラスト', saturation:'彩度', gamma:'ガンマ', colorHelp:'eq filterで基本的な色調整を行います。', hueDegrees:'色相', hueSaturation:'彩度倍率', hueHelp:'色相を-180°〜180°で回転します。', blurSigma:'ぼかし強度', blurHelp:'Gaussian blurを適用します。', sharpenAmount:'シャープ強度', sharpenHelp:'unsharp filterを使います。0で変化なしです。', fadeMode:'種類', fadeIn:'フェードイン', fadeOut:'フェードアウト', fadeStart:'開始', fadeDuration:'長さ', fadeHelp:'指定時刻から映像をフェードします。', drawTextText:'テキスト', drawTextFontSize:'文字サイズ', drawTextColor:'文字色', drawTextPosition:'位置', drawTextTopLeft:'左上', drawTextTopCenter:'上中央', drawTextTopRight:'右上', drawTextCenter:'中央', drawTextBottomLeft:'左下', drawTextBottomCenter:'下中央', drawTextBottomRight:'右下', drawTextCustom:'カスタム', drawTextCustomX:'X', drawTextCustomY:'Y', drawTextBackground:'背景を表示', drawTextBackgroundColor:'背景色', drawTextBackgroundOpacity:'背景の不透明度', drawTextBoxPadding:'背景の余白', drawTextStart:'表示開始', drawTextEnd:'表示終了', drawTextFontInfo:'標準フォント M PLUS 1p を単一HTMLへ埋め込みます。日本語・英語を完全ローカルで描画します。', drawTextHelp:'drawtextで文字を重ねます。表示時刻は動画タイムライン基準です。', splitHelp:'A / Bの2つの出力portへ同じ映像を複製します。両branchを後段で合流させてください。', overlayX:'横位置', overlayY:'縦位置', overlayTopLeft:'左上', overlayCenter:'中央', overlayBottomRight:'右下', overlayShortest:'短い方で出力を終了', overlayShortestHelp:'OFFではMAINの長さを維持します。', overlayKeepVisible:'前景の表示を維持', overlayKeepVisibleHelp:'前景素材が先に終わっても最後のフレームを表示し続けます。静止画ロゴではONがおすすめです。', overlayHelp:'MAINを背景、OVERを前景として重ねます。前景branchはScaleで小さくするとPicture in Pictureにできます。', complexConnectionInfo:'SplitはA/Bの出力、OverlayはMAIN/OVERの入力を使います。各portは1本だけ接続できます。', audioConnectionInfo:'ひし形のAudio port同士を接続します。AudioとVideoは相互接続できません。', audioTrimHelp:'atrim + asetptsで音声の時間範囲を切り出します。', volumeDb:'音量', volumeHelp:'-30 dB〜+12 dBで調整します。', audioFadeHelp:'afadeで音声をフェードします。', audioSpeedHelp:'atempoを使います。0.25×〜4×は必要に応じて複数filterへ自動分割します。', frequency:'周波数', highpassHelp:'指定Hzより低い帯域を抑えます。', lowpassHelp:'指定Hzより高い帯域を抑えます。', normalizeTarget:'目標ラウドネス', normalizeHelp:'loudnormでラウドネスを整えます。Preview用の1-pass処理です。', audioSplitHelp:'同じAudioをA/Bの2branchへ複製します。', audioMixHelp:'A/Bを48 kHzへ揃え、先頭時刻を合わせてamixで合流します。各input volumeと長さの基準を設定できます。', mixNormalize:'Mix時にnormalizeする', mixDuration:'Mixの長さ', mixDurationFirst:'Aに合わせる', mixDurationShortest:'短い方に合わせる', mixDurationLongest:'長い方に合わせる', outputInfo:'H.264 / AAC のMP4として出力します。', connectionInfo:'左右の丸いポートでVideo streamを接続します。Split / Overlay以外は1入力・1出力です。',
-          previewTitle:'プレビューとコマンド', previewBody:'動画を確認したり、編集内容からFFmpegコマンドを生成したりできます。', previewEmptyTitle:'まだプレビューはありません', previewEmptyBody:'動画を読み込み、処理を設定してから「プレビューを更新」を押してください。', processing:'FFmpegで処理しています', previewStale:'更新前のプレビュー', previewStartLabel:'開始位置', previewDurationLabel:'確認する長さ', previewWindowHint:'FFmpeg処理範囲', secondsUnit:'秒', graphHashLabel:'Graph hash', previewCacheLabel:'Preview cache', previewErrorTitle:'プレビューできませんでした', previewNote:'プレビューでは指定した時間の映像を処理します。時間によって結果が変わるフィルターでは、正しい仕上がりにするため動画の先頭から処理する場合があります。',
+          graphHistory:'編集履歴', graphZoom:'グラフの拡大と縮小', recipeLabel:'レシピ', compilerOutput:'コマンドと処理設定', shellLabel:'シェル', inputPort:'{type}入力', outputPort:'{type}出力', previewStartAria:'プレビューの開始位置（秒）', previewDurationAria:'プレビューの長さ', preview3Seconds:'3秒', preview5Seconds:'5秒', preview10Seconds:'10秒',
+          previewTitle:'プレビューとコマンド', previewBody:'動画を確認したり、編集内容からFFmpegコマンドを生成したりできます。', previewEmptyTitle:'まだプレビューはありません', previewEmptyBody:'動画を読み込み、処理を設定してから「プレビューを更新」を押してください。', processing:'FFmpegで処理しています', previewStale:'更新前のプレビュー', previewStartLabel:'開始位置', previewDurationLabel:'確認する長さ', previewWindowHint:'FFmpeg処理範囲', secondsUnit:'秒', graphHashLabel:'グラフのハッシュ', previewCacheLabel:'プレビューキャッシュ', previewErrorTitle:'プレビューできませんでした', previewNote:'プレビューでは指定した時間の映像を処理します。時間によって結果が変わるフィルターでは、正しい仕上がりにするため動画の先頭から処理する場合があります。',
           commandTab:'FFmpegコマンド', requestTab:'ブラウザ用の処理設定', commandTitle:'生成FFmpegコマンド', desktopFontHint:'文字描画のコマンドをPCで使う場合は、MPLUS1p-Regular.ttfをFFmpegの実行フォルダに置いてください。', requestTitle:'ブラウザ用の処理設定', copyCommand:'コピー', nodeCount:'ノード数', edgeCount:'接続数', filterChain:'ブラウザ用フィルター', outputLabel:'出力ラベル', previewButton:'プレビューを更新', cancelButton:'中止', statusWaiting:'Inputに動画を読み込んでください。',
           fullRenderTitle:'動画を書き出す', fullRenderBody:'Previewで確認した同じGraphを、入力動画の最後までFFmpeg WASMで処理します。', outputSettings:'出力設定', outputFilename:'ファイル名', outputSize:'出力サイズ', fullRenderWaiting:'動画と有効なGraphを用意してください。', fullRenderReady:'動画全体を書き出せます。', fullRenderRendering:'動画全体を書き出しています…', fullRenderDone:'書き出しが完了しました。保存できます。', fullRenderCancelled:'書き出しを中止しました。GraphとInputは保持されています。', fullRenderFailed:'書き出しに失敗しました。FFmpegログを確認してください。', fullRenderButton:'動画を書き出す', saveOutputButton:'保存', outputSaved:'動画を保存しました。', fullRenderNote:'標準版はfile://でも利用できます。高速版はSharedArrayBufferを使うため、COOP / COEPを設定したHTTP(S)配信が必要です。長い動画では端末メモリを多く使います。', renderResult:'書き出し結果', fullRenderEmpty:'書き出しが完了すると、ここで結果を確認して保存できます。',
 
           metricInput:'入力', metricOutput:'出力', metricRuntimeLoad:'Runtime読込', metricRender:'Render', logTitle:'FFmpegログ', logEmpty:'まだログはありません。', runtimeDetails:'Runtime情報', buildInfo:'ビルド情報', appVersion:'App version', threadMode:'Thread mode', isolation:'crossOriginIsolated', filters:'Filters', codecs:'Encoders', workerCount:'pthread pool', builtAt:'Built at', thirdPartyLicenses:'サードパーティライセンス', fontLicenseNote:'Draw Textで使う標準フォントのライセンス本文です。フォントと一緒に単一HTMLへ含まれています。', footer:'FFmpeg runtimeを含む完全な単一HTML',
-           helpMobileWorkspace:'スマートフォンでは下部のRecipeからレシピを選べます。ノードをタップするかEnter / Spaceで設定を開き、「完了」で閉じます。選択ノードの入力接続は「その他」→「入力を切断」で外せます（元に戻す対応）。', draftWarning:"手順を自動保存できません。再試行するか、Graph JSONを保存してください。", retryDraft:'再試行', graphSaveHelp:'自動保存の警告が出たら、再試行するかGraph JSONを保存してください。編集していないタブを閉じても、別タブの保存内容は変わりません。',helpBasicsTitle:'基本操作', helpStep1:'InputノードでMP4動画を読み込みます。ブラウザで映像を表示できる場合は、先頭付近のサムネイルが表示されます。ファイルは外部へ送信されません。', helpStep2:'「Recipe」からやりたい処理を選び、「Graphへ展開」を押します。', helpStep3:'必要なら展開されたノードを編集し、「プレビューを更新」で結果を確認します。', helpStep4:'問題なければ「動画を書き出す」で動画全体へ同じGraphを適用し、完了後に保存します。', helpGraphTitle:'Graphの制約', helpGraph1:'Video / Audio / Textの型付きGraphをRecipeまたはNodeから作り、同じGraphをPreviewとFull Renderに使います。', helpGraph2:'Cycle、未接続branch、1つのportへの複数接続は拒否します。', helpGraph3:'SplitのA/BとOverlayのMAIN/OVERを使ってbranchを明示的に接続します。', helpDesktopFont:'Draw Text入りのFFmpegコマンドをPCで実行する場合は、MPLUS1p-Regular.ttfを実行フォルダに置いてください。コピー欄ではmacOS / LinuxとPowerShellの書式を切り替えられます。', helpKeyboardTitle:'キーボード操作', helpKeyboard1:'Delete / Backspaceで選択したノードまたは接続を削除します。', helpKeyboard2:'Ctrl / Cmd + Zで元に戻し、Ctrl / Cmd + Shift + Z または Ctrl / Cmd + Yでやり直します。', helpKeyboard3:'矢印キーで選択ノードを1px移動し、Shift + 矢印キーで10px移動します。', helpKeyboard4:'Graph上でCtrl / Cmd + Aですべてのノードを選択し、Escで選択や接続操作を解除します。', helpKeyboard5:'Graph上でFを押すと全体表示、Spaceを押しながらドラッグするとCanvasを移動できます。', helpRuntimeTitle:'標準版と高速版', helpRuntimeSt:'index.html はsingle-thread版です。保存したHTMLを file:// から直接開く用途を正式サポートします。', helpRuntimeMt:'index.mt.html はmulti-thread版です。SharedArrayBufferを使うため、COOP / COEPを付けたHTTP(S)配信が必要です。', helpPrivacyTitle:'プライバシー', helpPrivacyBody:'素材ファイル・Graph・テキスト・設定・生成結果はブラウザー内だけで処理します。FFmpeg runtimeと標準フォントもHTMLへ埋め込まれ、実行時にGitHub・Google Fonts・CDNへアクセスしません。', helpNotesTitle:'現在の範囲', helpNote1:'Recipeは実際のノードへ展開します。Graph JSONには素材のファイル名・サイズなどの情報だけを保存し、ファイル本体やローカルパスは保存しません。再読込後は「素材をまとめて再選択」から元ファイルを選ぶと一致するInputへ自動で戻せます。', helpNote2:'Full RenderはPreviewと同じGraphを動画全体へ適用し、H.264 / AAC MP4としてブラウザー内で生成します。生成結果は明示的に保存できます。', helpNote3:'大きな動画はブラウザーのメモリ制限や端末性能により処理できない場合があります。', helpOffline:'標準版はネットワークを切った状態でも、Graph編集・コンパイル・Preview・Full Render・保存まで利用できます。',
+           helpMobileWorkspace:'スマートフォンでは下部のRecipeからレシピを選べます。ノードをタップするかEnter / Spaceで設定を開き、「完了」で閉じます。選択ノードの入力接続は「その他」→「入力を切断」で外せます（元に戻す対応）。',
+          draftWarning:'自動保存できません。再試行するか、Graph JSONを保存してください。復元時に素材の再選択が必要です。', retryDraft:'再試行',
+          draftConflict:'別のタブで保存内容が変わったため、自動保存を停止しました。再読み込みの前に、このタブのGraph JSONを保存してください。復元時に素材の再選択が必要です。',
+          graphSaveHelp:'編集前に「復元」か「新規で開始」を選びます。新規で始めても、表示の移動や拡大・縮小だけでは前回の自動保存は変わりません。最初の編集で置き換わります。', graphConflictHelp:'別のタブが先に保存した場合は上書きを止めます。「Graph JSONを保存」でこのタブの作業を残してから再読み込みしてください。容量不足などで保存できない場合は、空き容量を確保して再試行できます。',
+          helpCanvasDrop:'素材をドロップすると、一致する未選択の素材を再設定し、残りは空いている位置に追加します。', helpOutputName:'ファイル名を変更すると、macOS / LinuxとPowerShellのコマンドにも同じMP4名が反映されます。', helpKeyboardNode:'ノードを選ぶボタンでEnterまたはSpaceを押すと、ノード設定が開きます。',
+          helpBasicsTitle:'基本操作', helpStep1:'InputノードでMP4動画を読み込みます。ブラウザで映像を表示できる場合は、先頭付近のサムネイルが表示されます。ファイルは外部へ送信されません。', helpStep2:'「Recipe」からやりたい処理を選び、「Graphへ展開」を押します。', helpStep3:'必要なら展開されたノードを編集し、「プレビューを更新」で結果を確認します。', helpStep4:'問題なければ「動画を書き出す」で動画全体へ同じGraphを適用し、完了後に保存します。', helpGraphTitle:'Graphの制約', helpGraph1:'Video / Audio / Textの型付きGraphをRecipeまたはNodeから作り、同じGraphをPreviewとFull Renderに使います。', helpGraph2:'Cycle、未接続branch、1つのportへの複数接続は拒否します。', helpGraph3:'SplitのA/BとOverlayのMAIN/OVERを使ってbranchを明示的に接続します。', helpDesktopFont:'Draw Text入りのFFmpegコマンドをPCで実行する場合は、MPLUS1p-Regular.ttfを実行フォルダに置いてください。コピー欄ではmacOS / LinuxとPowerShellの書式を切り替えられます。', helpKeyboardTitle:'キーボード操作', helpKeyboard1:'Delete / Backspaceで選択したノードまたは接続を削除します。', helpKeyboard2:'Ctrl / Cmd + Zで元に戻し、Ctrl / Cmd + Shift + Z または Ctrl / Cmd + Yでやり直します。', helpKeyboard3:'矢印キーで選択ノードを1px移動し、Shift + 矢印キーで10px移動します。', helpKeyboard4:'Graph上でCtrl / Cmd + Aですべてのノードを選択し、Escで選択や接続操作を解除します。', helpKeyboard5:'Graph上でFを押すと全体表示、Spaceを押しながらドラッグするとCanvasを移動できます。', helpRuntimeTitle:'標準版と高速版', helpRuntimeSt:'index.html はsingle-thread版です。保存したHTMLを file:// から直接開く用途を正式サポートします。', helpRuntimeMt:'index.mt.html はmulti-thread版です。SharedArrayBufferを使うため、COOP / COEPを付けたHTTP(S)配信が必要です。', helpPrivacyTitle:'プライバシー', helpPrivacyBody:'素材ファイル・Graph・テキスト・設定・生成結果はブラウザー内だけで処理します。FFmpeg runtimeと標準フォントもHTMLへ埋め込まれ、実行時にGitHub・Google Fonts・CDNへアクセスしません。', helpNotesTitle:'現在の範囲', helpNote1:'Recipeは実際のノードへ展開します。Graph JSONには素材のファイル名・サイズなどの情報だけを保存し、ファイル本体やローカルパスは保存しません。再読込後は「素材をまとめて再選択」から元ファイルを選ぶと一致するInputへ自動で戻せます。', helpNote2:'Full RenderはPreviewと同じGraphを動画全体へ適用し、H.264 / AAC MP4としてブラウザー内で生成します。生成結果は明示的に保存できます。', helpNote3:'大きな動画はブラウザーのメモリ制限や端末性能により処理できない場合があります。', helpOffline:'標準版はネットワークを切った状態でも、Graph編集・コンパイル・Preview・Full Render・保存まで利用できます。',
           fileReady:'動画を読み込みました。Graphを編集してプレビューできます。', runtimePreparing:'内蔵FFmpegを準備しています…', rendering:'GraphをFFmpegでプレビューしています…', done:'プレビューを生成しました。', cacheHit:'同じGraphのキャッシュを再利用しました。', cacheReady:'キャッシュあり', cacheMiss:'未作成', cacheReused:'再利用', cacheStored:'保存済み', staleState:'要更新', cancelled:'処理を中止しました。GraphとInputは保持されています。', failed:'処理できませんでした。FFmpegログを確認してください。', copied:'コピーしました。', errorMemoryFriendly:'端末のメモリが不足した可能性があります。短い動画や小さい解像度で試してください。', errorCodecFriendly:'この動画のコーデックを現在のFFmpeg runtimeで読み込めません。', errorFilterFriendly:'GraphのフィルターをFFmpegで初期化できませんでした。設定値を確認してください。', errorEncoderFriendly:'H.264エンコーダーを開始できませんでした。FFmpegログを確認してください。', errorRuntimeFriendly:'FFmpeg runtimeを開始できませんでした。標準版 / 高速版の実行条件を確認してください。', errorGenericFriendly:'FFmpeg処理に失敗しました。詳細はFFmpegログを確認してください。', unsupportedFile:'MP4動画を選択してください。', changed:'Graphが変わりました。プレビューを更新してください。', invalidScale:'Scale幅は160〜3840の偶数で指定してください。', invalidCrop:'Cropの幅・高さは2以上の偶数、X/Yは0以上の整数で指定してください。', cycleRejected:'Cycleになる接続は作成できません。', selfConnection:'同じノードには接続できません。', connectionReplaced:'接続を変更しました。', nodeAdded:'ノードを追加しました。', nodeDeleted:'ノードを削除しました。', nodesDeleted:'{count}個のノードを削除しました。', edgeDeleted:'接続を削除しました。', disconnected:'入力を切断しました。', undoDone:'元に戻しました。', redoDone:'やり直しました。', resetDone:'Graphを初期化しました。', sampleDone:'Input → Crop → Scale → Output を作成しました。', sampleComplexDone:'Split → Blur / Scale → Overlay のサンプルGraphを作成しました。', sampleAudioDone:'Audio Split → Volume / High-pass → Audio Mix のサンプルGraphを作成しました。', portTypeMismatch:'VideoとAudioのportは接続できません。', graphCompileFailed:'Graphを修正してください。', inputRequired:'Inputに動画を読み込んでください。', unknownNode:'未対応のノードです。',
           errorCycle:'Cycleがあります。', errorMissingInput:'必須inputが未接続です。', errorMissingOutput:'必須outputが未接続です。', errorMultipleInput:'1つのinput portへ複数接続されています。', errorMultipleGraphInputs:'現在の内蔵FFmpegは複数Input実行に対応していません。Builder v1.9.9以降のMultiple Input runtimeでビルドしてください。', errorMissingGraphInputFiles:'すべてのInput素材を選び直してから実行してください。', errorMainInputMissing:'メイン素材を特定できません。', errorMultipleOutput:'1つのoutput portから複数接続されています。', errorInvalidPort:'存在しないportへ接続されています。', errorPortTypeMismatch:'Video / Audioの型が一致しない接続があります。', errorDisconnected:'すべてのbranchがInputからOutputまで接続されていません。', errorInvalidParam:'ノード設定が不正です。', errorRuntimeFilterMissing:'このGraphには現在の内蔵FFmpegでPreviewできないフィルターがあります。Desktop commandは生成できます。'
         },
@@ -1810,22 +1823,28 @@
           brandMeta:'Recipes · Node editing · Preview to export', helpTitle:'How to use & notes', close:'Close',
           introTitle:'Build video filters', lead:'Choose a recipe, adjust the graph, preview your changes, and export the finished video.', localBadge:'Fully local processing',
           mtUnavailableTitle:'The high-speed build is unavailable in this environment.', mtUnavailableBody:'Use the standard build, or serve this file over HTTP(S) with COOP / COEP headers.',
-          recoveryTitle:'A previous graph is available', recoveryBody:'Restore the graph from your previous session. Media files are never stored, so select the required files again after restoring.', restoreRecovery:'Restore', discardRecovery:'Discard', recoveryRestored:'Previous graph restored. Select the required media files again to continue.', recoveryDiscarded:'Previous graph discarded.',
+          recoveryTitle:'A previous graph is available', recoveryBody:'Choose before editing. Restore the latest graph and reselect your media, or start new. Your first edit to a new graph will replace the previous autosave.', restoreRecovery:'Restore', discardRecovery:'Start new', recoveryRestored:'Previous graph restored. Select the required media files again to continue.', recoveryDiscarded:'The previous autosave stays intact until your first edit.',
           recipeToolbar:'Recipe', recipeTitle:'Quick recipes', recipeBody:'Choose a task and expand it into real graph nodes. Every node stays editable.', applyRecipe:'Build graph', applyRecipeWithVideo:'Choose video & build graph', recipeGroupSize:'Size & orientation', recipeGroupVisual:'Composite & look', recipeGroupTimeAudio:'Time & audio', recipeResize720:'Resize to 720p', recipeResize1080:'Resize to 1080p', recipeSquareCrop:'Square Crop', recipeVertical:'Vertical Video', recipeHorizontal:'16:9 Landscape', recipeSquareBlur:'Blur Background Square', recipeRotate:'Rotate 90°', recipeMirror:'Mirror Horizontally', recipeFps30:'Convert to 30 fps', recipeFade:'Fade In / Out', recipeWatermark:'Watermark', recipeLogo:'Logo Overlay', recipePip:'Picture in Picture', recipeBlurBackground:'Blur Background Vertical', recipeTitleCenter:'Centered Title', recipeGrayscale:'Grayscale', recipeSharpen:'Light Sharpen', recipeTrim10:'Keep First 10 Seconds', recipeSpeedHalf:'0.5x Speed', recipeSpeed1_5:'1.5x Speed', recipeSpeed2x:'2x Speed', recipeNormalize:'Audio Normalize', recipeBgm:'Add BGM', recipeReplaceAudio:'Replace Audio with BGM', recipeResize720Desc:'Reduce width to at most 1280 px while keeping aspect ratio. Smaller videos are not enlarged.', recipeResize1080Desc:'Reduce width to at most 1920 px while keeping aspect ratio. Smaller videos are not enlarged.', recipeSquareCropDesc:'Center-crop to a square using the shorter input dimension. Choose a video and the crop will be sized automatically.', recipeVerticalDesc:'Fit the video inside a 1080×1920 canvas and add padding.', recipeHorizontalDesc:'Fit the video inside a 1920×1080 16:9 canvas and add padding.', recipeSquareBlurDesc:'Create a 1080×1080 square with a blurred background and a fitted foreground in the center.', recipeRotateDesc:'Rotate video 90° clockwise while keeping audio unchanged.', recipeMirrorDesc:'Flip the video horizontally while keeping audio unchanged.', recipeFps30Desc:'Convert the video to 30 fps while keeping audio unchanged.', recipeFadeDesc:'Add a one-second fade in and fade out to both video and audio. Choose a video and the fade-out time will be set automatically.', recipeWatermarkDesc:'Add a text watermark at the bottom-right. Edit its text, color, and position in the Draw Text node.', recipeLogoDesc:'Overlay a PNG / JPEG image as a logo on the Main Input. If no image is selected, the recipe creates a Missing Input that you can relink later.', recipePipDesc:'Overlay a second Video Input on top of the Main Input. If no second video is selected, the recipe creates a Missing Input that you can relink later.', recipeBlurBackgroundDesc:'Create a 1080×1920 blurred background branch and overlay a fitted foreground branch in the center.', recipeTitleCenterDesc:'Show a centered title with a background for the first five seconds. Edit the text and timing in the Draw Text node.', recipeGrayscaleDesc:'Set saturation to zero for a grayscale video.', recipeSharpenDesc:'Apply a light unsharp filter to emphasize edges.', recipeTrim10Desc:'Keep only the first 10 seconds of video and audio.', recipeSpeedHalfDesc:'Run video at 0.5× speed and keep audio synchronized.', recipeSpeed1_5Desc:'Run video at 1.5× speed and keep audio synchronized.', recipeSpeed2xDesc:'Run video at 2× speed and keep audio synchronized with atempo.', recipeNormalizeDesc:'Keep video unchanged and add loudnorm to the audio chain.', recipeBgmDesc:'Mix a BGM Audio Input with the Main video audio. BGM defaults to -12 dB and both inputs are normalized to 48 kHz before mixing. The mix keeps whichever audio branch lasts longer, then trims the soundtrack to the Main video duration. For a silent Main video, the BGM is used by itself and trimmed to the video duration.', recipeReplaceAudioDesc:'Ignore the Main video audio and use the selected Audio Input as the output soundtrack. Audio longer than the video is trimmed to the video duration.', recipeApplied:'Recipe expanded into the graph.', recipeLimitNote:'Recipes that need the video size or duration no longer require you to load it first. Use “Choose video & build graph” to pick it in one step. PiP, Logo, and BGM can take their second media later.', recipeLogoNeedsImage:'Assign a PNG / JPEG image to the Logo Image Input.', recipePipNeedsSecondVideo:'Assign a second video to the Picture in Picture Input.', recipeBgmNeedsAudio:'Assign an audio file to the BGM Audio Input.', recipeReplaceAudioNeedsAudio:'Assign the replacement audio file to the Audio Input.',
           saveGraph:'Save Graph JSON', loadGraph:'Open Graph JSON', relinkInputs:'Re-select media in bulk', graphSaved:'Graph JSON saved.', graphLoaded:'Graph JSON loaded.', graphLoadedAutoRelinked:'Graph JSON loaded and {count} media files were re-linked automatically.', graphLoadFailed:'Could not load this Graph JSON. Check the file contents.', autosaveLabel:'Autosave', autosaveLocal:'On this device',
 
           inputAssets:'Input', inputVideo:'Video', inputVideoDesc:'Add an MP4 video as an Input', inputAudio:'Audio', inputAudioDesc:'Add MP3 / WAV / M4A / FLAC / OGG / Opus as an Input', inputImage:'Image', inputImageDesc:'Add a PNG / JPEG image as an Input', addInput:'Add media', replaceInput:'Replace file', setMainInput:'Set as main media', mainInput:'Main media', inputFileMissing:'Choose a file for this Input.', inputAdded:'Input added.', inputReplaced:'Input file replaced.', inputRemoved:'File removed from Input.', mainInputChanged:'Main media changed.', inputDeleted:'Input deleted.', inputDeleteUnavailable:'The last Input cannot be deleted.', videoInput:'Video Input', audioInput:'Audio Input', imageInput:'Image Input', mediaInput:'Media Input', inputFileTypeMismatch:'The selected file type does not match this Input.', inputDropTitle:'Drop a file here', inputDropSub:'or click to choose a file', inputKindVideo:'Video', inputKindAudio:'Audio', inputKindImage:'Image', deleteInput:'Delete Input', inputConnectionInfo:'Video uses round ports and Audio uses diamond ports. Only ports supported by this media type are shown.', inputUnbound:'File not selected', canvasDropTitle:'Add media to the Canvas', canvasDropSub:'Drop video, audio, and image files together. Files matching Missing Inputs are re-linked automatically.', canvasDropUnsupported:'Unsupported files were not added.', canvasDropPartial:'Added {count} media files. Skipped {skipped} unsupported files.', canvasDropAdded:'Added {count} media files.', canvasDropRelinked:'Automatically re-linked {count} media files.', canvasDropRelinkedAdded:'Re-linked {relinked} media files and added {added} as new Inputs.', inputMissingBadge:'Choose media again', inputMissingTitle:'Choose the media file again', inputMissingHint:'Only media metadata is stored in the Graph. Re-select the original file, or use “Re-select media in bulk” when several Inputs are missing. Matching filename and size are used to re-link files automatically.', graphLoadedMissing:'Graph opened. Re-select {count} media files.', recoveryRestoredMissing:'Graph restored. Re-select {count} media files.', recoveryRestoredAutoRelinked:'Graph restored and {count} media files were re-linked automatically.', inputRelinked:'Media re-linked to the Input.', inputRelinkBatchDone:'Automatically re-linked {count} media files.', inputRelinkBatchPartial:'Re-linked {count} media files. Re-select the remaining {remaining}.', inputRelinkNoMatch:'No matching Missing Input was found. Check the filename and file size.',
-          paletteTitle:'Filters', paletteBody:'Adds a node after the selected node.', filterSearchPlaceholder:'Search filters', filterSearchEmpty:'No matching filters.', clearSearch:'Clear search', videoFilters:'Video filters', textFilters:'Text', complexFilters:'Complex graph', audioFilters:'Audio filters', drawTextDesc:'動画に文字を重ねる', audioTrimDesc:'Keep an audio time range', volumeDesc:'Adjust volume in dB', audioFadeDesc:'Fade audio in or out', audioSpeedDesc:'Change audio playback speed', highpassDesc:'Reduce low frequencies', lowpassDesc:'Reduce high frequencies', normalizeDesc:'Normalize loudness', audioSplitDesc:'Split audio into two branches', audioMixDesc:'Mix two audio branches', splitDesc:'Split the video into two branches', overlayDesc:'Merge two branches with an overlay', trimDesc:'Keep a time range', speedDesc:'Change video playback speed', fpsDesc:'Normalize frame rate', cropDesc:'Crop part of the frame', scaleDesc:'Change output size', padDesc:'Add canvas padding', rotateDesc:'Rotate 90° / 180°', flipDesc:'Flip horizontally / vertically', aspectDesc:'Set display aspect ratio', colorDesc:'Adjust brightness, contrast and saturation', hueDesc:'Adjust hue and saturation', blurDesc:'Blur the video', sharpenDesc:'Sharpen edges', fadeDesc:'Fade in / out', historyTitle:'Graph tools', graphActions:'Graph tools', graphActionsBody:'Save, load, or reset the graph.', resetLabel:'Graph', undo:'Undo', redo:'Redo', resetGraph:'Reset', resetConfirmTitle:'Reset the graph?', resetConfirmMessage:'This returns the current graph to its initial state. You can undo the reset afterwards.', resetConfirmAction:'Reset graph', cancel:'Cancel', runtimeLabel:'Runtime',
+          paletteTitle:'Filters', paletteBody:'Adds a node after the selected node.', filterSearchPlaceholder:'Search filters', filterSearchEmpty:'No matching filters.', clearSearch:'Clear search', videoFilters:'Video filters', textFilters:'Text', complexFilters:'Complex graph', audioFilters:'Audio filters', drawTextDesc:'Add text over the video', audioTrimDesc:'Keep an audio time range', volumeDesc:'Adjust volume in dB', audioFadeDesc:'Fade audio in or out', audioSpeedDesc:'Change audio playback speed', highpassDesc:'Reduce low frequencies', lowpassDesc:'Reduce high frequencies', normalizeDesc:'Normalize loudness', audioSplitDesc:'Split audio into two branches', audioMixDesc:'Mix two audio branches', splitDesc:'Split the video into two branches', overlayDesc:'Merge two branches with an overlay', trimDesc:'Keep a time range', speedDesc:'Change video playback speed', fpsDesc:'Normalize frame rate', cropDesc:'Crop part of the frame', scaleDesc:'Change output size', padDesc:'Add canvas padding', rotateDesc:'Rotate 90° / 180°', flipDesc:'Flip horizontally / vertically', aspectDesc:'Set display aspect ratio', colorDesc:'Adjust brightness, contrast and saturation', hueDesc:'Adjust hue and saturation', blurDesc:'Blur the video', sharpenDesc:'Sharpen edges', fadeDesc:'Fade in / out', historyTitle:'Graph tools', graphActions:'Graph tools', graphActionsBody:'Save, load, or reset the graph.', resetLabel:'Graph', undo:'Undo', redo:'Redo', resetGraph:'Reset', resetConfirmTitle:'Reset the graph?', resetConfirmMessage:'This returns the current graph to its initial state. You can undo the reset afterwards.', resetConfirmAction:'Reset graph', cancel:'Cancel', runtimeLabel:'Runtime',
           graphTitle:'Graph Canvas', toggleMinimap:'Show or hide MiniMap', minimapTitle:'Graph MiniMap', minimapOverview:'Overview', graphBody:'Pan and zoom the canvas while editing the processing flow.', fitGraph:'Fit', expandGraphCanvas:'Float and enlarge Graph Canvas', restoreGraphCanvas:'Close enlarged view', zoomOut:'Zoom out', zoomReset:'Reset to 100%', zoomIn:'Zoom in', graphChecking:'Checking graph', graphValid:'Graph is valid', graphInvalid:'Graph has issues', connectHint:'Drag from either side to the opposite port to connect.', connectFrom:'Drop the wire on a compatible Video port.', connectFromAudio:'Drop the wire on a compatible Audio port.', disconnectInput:'Disconnect input', graphAriaLabel:'FFmpeg filter graph canvas', togglePalette:'Show filters', closePalette:'Close filters', toggleInspector:'Show node settings', closeInspector:'Close node settings', mobileRecipe:'Recipe', mobileAdd:'Add', mobileUndo:'Undo', mobileFit:'Fit', mobileMore:'More', mobilePreview:'Preview', mobileDone:'Done', mobileClose:'Close',
           inspectorTitle:'Node settings', inspectorBody:'Edit the selected node.', selectNode:'Select a node on the graph.', selectedNodes:'{count} nodes selected', nodeActions:'Node actions', deleteNode:'Delete node', inputNode:'Input', outputNode:'Output', videoPort:'Video', audioPort:'Audio',
           dropTitle:'Drop an MP4 here', dropSub:'or click to choose a file', removeFile:'Remove file', noFile:'No video selected.', inputInfo:'Input file',
           advancedOptions:'Advanced options', compiledFilter:'Compiled filter', filterHelp:'This node compiles to an FFmpeg video filter.', trimStart:'Start', trimDuration:'Duration', trimHelp:'Compiles to trim + setpts. Builder v1.10.2 supports it in both desktop commands and Browser Preview.', speedRate:'Speed', speedHelp:'Changes video PTS. When “Sync audio” is enabled, the matching atempo chain is applied automatically.', speedSyncAudio:'Sync audio', fpsValue:'FPS', fpsHelp:'Converts to a constant frame rate.', scaleWidth:'Output width', scaleHint:'Height is calculated automatically', cropWidth:'Width', cropHeight:'Height', cropX:'X', cropY:'Y', cropHint:'Use even width/height for H.264 output.', padWidth:'Output width', padHeight:'Output height', padX:'Left padding', padY:'Top padding', padColor:'Padding color', padHelp:'Places the input on a larger canvas.', rotateMode:'Rotation', rotateClock:'90° clockwise', rotateCounter:'90° counter-clockwise', rotate180:'180°', flipMode:'Flip direction', flipHorizontal:'Horizontal', flipVertical:'Vertical', aspectNumerator:'Width', aspectDenominator:'Height', aspectHelp:'Changes display aspect ratio without resizing pixels.', brightness:'Brightness', contrast:'Contrast', saturation:'Saturation', gamma:'Gamma', colorHelp:'Uses FFmpeg eq for basic color adjustment.', hueDegrees:'Hue', hueSaturation:'Saturation multiplier', hueHelp:'Rotates hue from -180° to 180°.', blurSigma:'Blur strength', blurHelp:'Applies Gaussian blur.', sharpenAmount:'Sharpen amount', sharpenHelp:'Uses the unsharp filter. Zero means no change.', fadeMode:'Type', fadeIn:'Fade in', fadeOut:'Fade out', fadeStart:'Start', fadeDuration:'Duration', fadeHelp:'Fades video from the specified time.', drawTextText:'Text', drawTextFontSize:'Font size', drawTextColor:'Text color', drawTextPosition:'Position', drawTextTopLeft:'Top-left', drawTextTopCenter:'Top-center', drawTextTopRight:'Top-right', drawTextCenter:'Center', drawTextBottomLeft:'Bottom-left', drawTextBottomCenter:'Bottom-center', drawTextBottomRight:'Bottom-right', drawTextCustom:'Custom', drawTextCustomX:'X', drawTextCustomY:'Y', drawTextBackground:'Show background', drawTextBackgroundColor:'Background color', drawTextBackgroundOpacity:'Background opacity', drawTextBoxPadding:'Background padding', drawTextStart:'Show from', drawTextEnd:'Show until', drawTextFontInfo:'The standard M PLUS 1p font is embedded in the standalone HTML for fully local Japanese and English rendering.', drawTextHelp:'Uses drawtext to overlay text. Visibility times use the video timeline.', splitHelp:'Duplicates the video to output ports A and B. Merge both branches later in the graph.', overlayX:'X position', overlayY:'Y position', overlayTopLeft:'Top-left', overlayCenter:'Center', overlayBottomRight:'Bottom-right', overlayShortest:'End at the shorter input', overlayShortestHelp:'When off, MAIN keeps its duration.', overlayKeepVisible:'Keep foreground visible', overlayKeepVisibleHelp:'Keep showing the last foreground frame after that source ends. Recommended for still-image logos.', overlayHelp:'MAIN is the background and OVER is the foreground. Scale the foreground branch for picture-in-picture.', complexConnectionInfo:'Split uses A/B outputs and Overlay uses MAIN/OVER inputs. Each port accepts one edge.', audioConnectionInfo:'Connect diamond-shaped Audio ports to Audio ports. Video and Audio ports cannot be crossed.', audioTrimHelp:'Uses atrim + asetpts to keep an audio time range.', volumeDb:'Volume', volumeHelp:'Adjust from -30 dB to +12 dB.', audioFadeHelp:'Uses afade for audio fade-in/out.', audioSpeedHelp:'Uses atempo. Rates from 0.25× to 4× are split into safe atempo stages when needed.', frequency:'Frequency', highpassHelp:'Reduces frequencies below the selected cutoff.', lowpassHelp:'Reduces frequencies above the selected cutoff.', normalizeTarget:'Target loudness', normalizeHelp:'Uses loudnorm in a practical one-pass preview mode.', audioSplitHelp:'Duplicates the same Audio stream to A/B branches.', audioMixHelp:'Resamples A/B to 48 kHz, aligns their starting timestamps, then merges them with amix. You can set per-input volume and the duration basis.', mixNormalize:'Normalize the mix', mixDuration:'Mix duration', mixDurationFirst:'Match A', mixDurationShortest:'Match shorter input', mixDurationLongest:'Match longer input', outputInfo:'Outputs an H.264 / AAC MP4.', connectionInfo:'Use the round ports to connect the Video stream. Nodes other than Split / Overlay use one input and one output.',
+          graphHistory:'Graph history', graphZoom:'Graph zoom', recipeLabel:'Recipe', compilerOutput:'Compiler output', shellLabel:'Shell', inputPort:'{type} input', outputPort:'{type} output', previewStartAria:'Preview start', previewDurationAria:'Preview duration', preview3Seconds:'3 sec', preview5Seconds:'5 sec', preview10Seconds:'10 sec',
           previewTitle:'Preview & commands', previewBody:'Preview the result and generate FFmpeg commands from the same graph.', previewEmptyTitle:'No preview yet', previewEmptyBody:'Load a video into Input and press “Update preview” when the graph is valid.', processing:'Processing with FFmpeg', previewStale:'Preview from previous settings', previewStartLabel:'Start', previewDurationLabel:'Preview length', previewWindowHint:'FFmpeg range', secondsUnit:'sec', graphHashLabel:'Graph hash', previewCacheLabel:'Preview cache', previewErrorTitle:'Preview failed', previewNote:'Builder v1.10.2 renders only the requested preview range. Graphs with timeline-sensitive filters process from the beginning through the required source range to preserve filter semantics.',
           commandTab:'FFmpeg command', requestTab:'Browser request', commandTitle:'Generated FFmpeg command', desktopFontHint:'For Draw Text commands, place MPLUS1p-Regular.ttf in the folder where you run FFmpeg.', requestTitle:'Browser runner request', copyCommand:'Copy', nodeCount:'Nodes', edgeCount:'Edges', filterChain:'Browser filter', outputLabel:'Output label', previewButton:'Update preview', cancelButton:'Cancel', statusWaiting:'Load a video into Input.',
           fullRenderTitle:'Full Render', fullRenderBody:'Render the entire input with the same graph you verified in Preview.', outputSettings:'Output settings', outputFilename:'Filename', outputSize:'Output size', fullRenderWaiting:'Load a video and prepare a valid graph.', fullRenderReady:'The full video is ready to render.', fullRenderRendering:'Rendering the full video…', fullRenderDone:'Full render complete. You can save the result.', fullRenderCancelled:'Full render cancelled. Graph and input were kept.', fullRenderFailed:'Full render failed. Check the FFmpeg log.', fullRenderButton:'Render full video', saveOutputButton:'Save', outputSaved:'Video saved.', fullRenderNote:'The standard build also works from file://. The high-speed build requires HTTP(S) with COOP / COEP for SharedArrayBuffer. Long videos can use substantial device memory.', renderResult:'Render result', fullRenderEmpty:'After rendering, review the result here and save it.',
 
           metricInput:'Input', metricOutput:'Output', metricRuntimeLoad:'Runtime load', metricRender:'Render', logTitle:'FFmpeg log', logEmpty:'No log yet.', runtimeDetails:'Runtime information', buildInfo:'Build information', appVersion:'App version', threadMode:'Thread mode', isolation:'crossOriginIsolated', filters:'Filters', codecs:'Encoders', workerCount:'pthread pool', builtAt:'Built at', thirdPartyLicenses:'Third-party licenses', fontLicenseNote:'This is the license text for the standard font used by Draw Text. It is embedded in the single HTML together with the font.', footer:'One self-contained HTML including the FFmpeg runtime',
-           helpMobileWorkspace:'On smartphones, use Recipe in the bottom bar. Tap a node or press Enter / Space to open its settings, then Done to close. More → Disconnect input removes incoming connections from the selected node and can be undone.', draftWarning:"Autosave failed. Retry or save your graph as JSON.", retryDraft:'Retry', graphSaveHelp:'If autosave fails, retry or save your graph as JSON. Closing an idle tab will not replace a graph saved in another tab.',helpBasicsTitle:'Basics', helpStep1:'Select the Input node and load an MP4. If your browser can decode the video, a frame thumbnail appears. The file is never uploaded.', helpStep2:'Choose a task from “Recipe” and press “Build graph”.', helpStep3:'Optionally edit the generated nodes, then use “Update preview” to verify the result.', helpStep4:'When it looks right, use “Render full video” to apply the same graph to the complete input, then save the result.', helpGraphTitle:'Graph constraints', helpGraph1:'Build typed Video / Audio / Text graphs from Recipes or nodes and use the same graph for Preview and Full Render.', helpGraph2:'Cycles, disconnected branches, and multiple edges on one port are rejected.', helpGraph3:'Use Split A/B and Overlay MAIN/OVER to wire branches explicitly.', helpDesktopFont:'To run Draw Text commands on your computer, put MPLUS1p-Regular.ttf beside your FFmpeg command. Choose macOS / Linux or PowerShell in the copy panel.', helpKeyboardTitle:'Keyboard shortcuts', helpKeyboard1:'Delete / Backspace removes the selected node or connection.', helpKeyboard2:'Ctrl / Cmd + Z undoes; Ctrl / Cmd + Shift + Z or Ctrl / Cmd + Y redoes.', helpKeyboard3:'Arrow keys move selected nodes by 1 px; Shift + Arrow moves them by 10 px.', helpKeyboard4:'On the graph, Ctrl / Cmd + A selects all nodes and Esc clears the selection or cancels a connection action.', helpKeyboard5:'On the graph, F fits the graph and holding Space while dragging pans the canvas.', helpRuntimeTitle:'Standard and high-speed builds', helpRuntimeSt:'index.html is the single-thread build and formally supports direct file:// use.', helpRuntimeMt:'index.mt.html is the multi-thread build. SharedArrayBuffer requires HTTP(S) with COOP / COEP headers.', helpPrivacyTitle:'Privacy', helpPrivacyBody:'Media files, graphs, text, settings, and outputs stay inside the browser. The FFmpeg runtime and standard font are embedded, so the app does not fetch GitHub, Google Fonts, or CDN resources at runtime.', helpNotesTitle:'Current scope', helpNote1:'Recipes expand into real nodes. Graph JSON stores only media metadata such as filename and size, never file bytes or local paths. After reopening, use “Re-select media in bulk” and matching files are restored to their Inputs automatically.', helpNote2:'Full Render applies the same graph used by Preview to the entire video, creates an H.264 / AAC MP4 locally, and saves it only after an explicit action.', helpNote3:'Large videos may fail because of browser memory or device limits.', helpOffline:'The standard build can edit, compile, preview, fully render, and save with the network disconnected.',
+           helpMobileWorkspace:'On smartphones, use Recipe in the bottom bar. Tap a node or press Enter / Space to open its settings, then Done to close. More → Disconnect input removes incoming connections from the selected node and can be undone.',
+          draftWarning:'Autosave failed. Retry or save your graph as JSON. Reselect media when restoring.', retryDraft:'Retry',
+          draftConflict:'Another tab changed the saved graph. Autosave is paused here. Save this graph as JSON before reloading. Reselect media when restoring.',
+          graphSaveHelp:'Choose Restore or Start new before editing. Starting new keeps the previous autosave until your first edit. Panning and zooming alone leave it intact.', graphConflictHelp:'If another tab saves first, autosave pauses here. Choose Save Graph JSON in the warning before reloading. If storage is full, free up space and choose Retry.',
+          helpCanvasDrop:'Drop files on the canvas to relink matching missing media. New inputs use nearby free space.', helpOutputName:'Edit the output filename to use the same MP4 name in the macOS / Linux and PowerShell commands.', helpKeyboardNode:'Press Enter or Space on a node selector to open its settings.',
+          helpBasicsTitle:'Basics', helpStep1:'Select the Input node and load an MP4. If your browser can decode the video, a frame thumbnail appears. The file is never uploaded.', helpStep2:'Choose a task from “Recipe” and press “Build graph”.', helpStep3:'Optionally edit the generated nodes, then use “Update preview” to verify the result.', helpStep4:'When it looks right, use “Render full video” to apply the same graph to the complete input, then save the result.', helpGraphTitle:'Graph constraints', helpGraph1:'Build typed Video / Audio / Text graphs from Recipes or nodes and use the same graph for Preview and Full Render.', helpGraph2:'Cycles, disconnected branches, and multiple edges on one port are rejected.', helpGraph3:'Use Split A/B and Overlay MAIN/OVER to wire branches explicitly.', helpDesktopFont:'To run Draw Text commands on your computer, put MPLUS1p-Regular.ttf beside your FFmpeg command. Choose macOS / Linux or PowerShell in the copy panel.', helpKeyboardTitle:'Keyboard shortcuts', helpKeyboard1:'Delete / Backspace removes the selected node or connection.', helpKeyboard2:'Ctrl / Cmd + Z undoes; Ctrl / Cmd + Shift + Z or Ctrl / Cmd + Y redoes.', helpKeyboard3:'Arrow keys move selected nodes by 1 px; Shift + Arrow moves them by 10 px.', helpKeyboard4:'On the graph, Ctrl / Cmd + A selects all nodes and Esc clears the selection or cancels a connection action.', helpKeyboard5:'On the graph, F fits the graph and holding Space while dragging pans the canvas.', helpRuntimeTitle:'Standard and high-speed builds', helpRuntimeSt:'index.html is the single-thread build and formally supports direct file:// use.', helpRuntimeMt:'index.mt.html is the multi-thread build. SharedArrayBuffer requires HTTP(S) with COOP / COEP headers.', helpPrivacyTitle:'Privacy', helpPrivacyBody:'Media files, graphs, text, settings, and outputs stay inside the browser. The FFmpeg runtime and standard font are embedded, so the app does not fetch GitHub, Google Fonts, or CDN resources at runtime.', helpNotesTitle:'Current scope', helpNote1:'Recipes expand into real nodes. Graph JSON stores only media metadata such as filename and size, never file bytes or local paths. After reopening, use “Re-select media in bulk” and matching files are restored to their Inputs automatically.', helpNote2:'Full Render applies the same graph used by Preview to the entire video, creates an H.264 / AAC MP4 locally, and saves it only after an explicit action.', helpNote3:'Large videos may fail because of browser memory or device limits.', helpOffline:'The standard build can edit, compile, preview, fully render, and save with the network disconnected.',
           fileReady:'Video loaded. Edit the graph and update the preview.', runtimePreparing:'Preparing embedded FFmpeg…', rendering:'Rendering the graph with FFmpeg…', done:'Preview generated.', cacheHit:'Reused the cached preview for this graph.', cacheReady:'Available', cacheMiss:'Not rendered', cacheReused:'Reused', cacheStored:'Stored', staleState:'Update needed', cancelled:'Processing cancelled. Graph and input were kept.', failed:'Processing failed. Check the FFmpeg log.', copied:'Copied.', errorMemoryFriendly:'The device may be out of memory. Try a shorter video or a smaller output size.', errorCodecFriendly:'The current FFmpeg runtime cannot decode this video codec.', errorFilterFriendly:'FFmpeg could not initialize one of the graph filters. Check the node settings.', errorEncoderFriendly:'The H.264 encoder could not start. Check the FFmpeg log.', errorRuntimeFriendly:'The FFmpeg runtime could not start. Check the standard/high-speed runtime requirements.', errorGenericFriendly:'FFmpeg processing failed. See the full FFmpeg log for details.', unsupportedFile:'Choose an MP4 video.', changed:'Graph changed. Update the preview.', invalidScale:'Scale width must be an even number from 160 to 3840.', invalidCrop:'Crop width/height must be even numbers >= 2, with non-negative integer X/Y.', cycleRejected:'That connection would create a cycle.', selfConnection:'A node cannot connect to itself.', connectionReplaced:'Connection updated.', nodeAdded:'Node added.', nodeDeleted:'Node deleted.', nodesDeleted:'Deleted {count} nodes.', edgeDeleted:'Connection deleted.', disconnected:'Input disconnected.', undoDone:'Undone.', redoDone:'Redone.', resetDone:'Graph reset.', sampleDone:'Created Input → Crop → Scale → Output.', sampleComplexDone:'Created the Split → Blur / Scale → Overlay sample graph.', sampleAudioDone:'Created the Audio Split → Volume / High-pass → Audio Mix sample graph.', portTypeMismatch:'Video and Audio ports cannot be connected.', graphCompileFailed:'Fix the graph before previewing.', inputRequired:'Load a video into Input.', unknownNode:'Unsupported node.',
           errorCycle:'The graph contains a cycle.', errorMissingInput:'A required input is disconnected.', errorMissingOutput:'A required output is disconnected.', errorMultipleInput:'Multiple edges target one input port.', errorMultipleGraphInputs:'The embedded FFmpeg runtime does not support multiple inputs. Build with the Builder v1.9.9+ Multiple Input runtime.', errorMissingGraphInputFiles:'Select every Input file before running the graph.', errorMainInputMissing:'The main media input could not be resolved.', errorMultipleOutput:'Multiple edges leave one output port.', errorInvalidPort:'An edge targets an unknown port.', errorPortTypeMismatch:'A connection crosses incompatible Video / Audio port types.', errorDisconnected:'Every branch must be connected from Input through Output.', errorInvalidParam:'A node has invalid settings.', errorRuntimeFilterMissing:'This graph contains a filter that the bundled FFmpeg cannot preview yet. The desktop command is still available.'
         }
@@ -1835,7 +1854,6 @@
       const storageKey = 'ffmpeg-filter-builder-language';
       const readStorage = key => { try { return localStorage.getItem(key); } catch { return null; } };
       const writeStorage = (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } };
-      const removeStorage = key => { try { localStorage.removeItem(key); } catch {} };
       const PROJECT_STORAGE_KEY = 'ffmpeg-filter-builder-project-v1';
       const detectLanguage = () => { const stored=readStorage(storageKey); if(stored==='ja'||stored==='en') return stored; if(APP_CONFIG.defaultLanguage==='ja'||APP_CONFIG.defaultLanguage==='en') return APP_CONFIG.defaultLanguage; return (navigator.language||'').toLowerCase().startsWith('ja')?'ja':'en'; };
       const state = {
@@ -1848,7 +1866,8 @@
         previewCache:new Map(), previewCacheBytes:0, previewCacheState:'', fileToken:0, logEntries:[],
         videoThumbs:new WeakMap(), videoThumbPending:new WeakSet(), videoThumbFailed:new WeakSet(),
         renderKind:'', fullRenderBlob:null, fullRenderUrl:'', fullRenderHash:'', fullRenderMs:null,
-        outputFilename:'output.mp4', outputFilenameTouched:false, pendingRecovery:null, autosaveTimer:0,
+        outputFilename:'output.mp4', outputFilenameTouched:false, pendingRecovery:null,
+        autosaveTimer:0, autosaveBase:null, autosaveConflict:false, startingFresh:false,
         workspace:{viewport:{x:0,y:0,zoom:1},positions:{},initialized:false,fitQueued:false,graphWidth:650,graphHeight:420,pan:null,nodeDrag:null,marquee:null,connectionDrag:null,minimapVisible:true,minimapDrag:null,fileDragDepth:0,touchPoints:new Map(),pinch:null,suppressNodeClick:false,suppressPortClick:false}, selectedNodeIds:new Set(['input-1']), selectedEdgeId:''
       };
       const GRAPH_ZOOM_MIN=.4;
@@ -1877,7 +1896,7 @@
         scroll.style.backgroundPosition=`${viewport.x}px ${viewport.y}px`;
         const readout=$('#zoomResetButton'); if(readout)readout.textContent=`${Math.round(viewport.zoom*100)}%`;
         renderMiniMap();
-        if(persist)scheduleAutosave();
+        if(persist)scheduleAutosave({viewportOnly:true});
       }
       function setGraphViewport(next,{persist=true}={}){ state.workspace.viewport=normalizeGraphViewport({...state.workspace.viewport,...next}); state.workspace.initialized=true; applyGraphViewport({persist}); }
       function zoomGraphAt(nextZoom,clientX=null,clientY=null,{persist=true}={}){
@@ -1923,8 +1942,6 @@
       let toastTimer=0;
       function showToast(message){ clearTimeout(toastTimer); $('#appToastMessage').textContent=message; $('#appToast').classList.add('show'); toastTimer=setTimeout(()=>$('#appToast').classList.remove('show'),2400); }
       function setStatus(kind,text){ const dot=$('#statusDot'); dot.className='status-dot'+(kind?` ${kind}`:''); $('#statusText').textContent=text; }
-      function sanitizeOutputFilename(value){ let name=String(value||'').trim().replace(/[<>:\"/\|?*\x00-\x1F]/g,'-').replace(/[. ]+$/g,'').replace(/\.mp4$/i,''); return `${name.slice(0,116).replace(/[. ]+$/g,'')||'output'}.mp4`; }
-      function deriveOutputFilename(inputName){ const base=String(inputName||'output').replace(/\.[^.]+$/,'').replace(/[<>:\"/\|?*\x00-\x1F]/g,'-').trim()||'output'; return sanitizeOutputFilename(`${base}-filtered.mp4`); }
       function saveBlobDownload(blob,filename){ const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; a.style.display='none'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
       async function saveBlob(blob,filename){ if(!blob)return false; const safe=sanitizeOutputFilename(filename); if(typeof window.showSaveFilePicker==='function') { try { const handle=await window.showSaveFilePicker({suggestedName:safe,types:[{description:'MP4 video',accept:{'video/mp4':['.mp4']}}]}); const writable=await handle.createWritable(); await writable.write(blob); await writable.close(); return true; } catch(error){ if(error?.name==='AbortError')return false; } } saveBlobDownload(blob,safe); return true; }
       function runtimeAllowed(){ return RUNTIME_VARIANT==='single-thread'||(globalThis.crossOriginIsolated&&typeof SharedArrayBuffer==='function'); }
@@ -1994,15 +2011,33 @@
         event.returnValue = true;
       }
       function reportDraftSave(ok) {
-        if (draftWarning.hidden === ok) return ok;
+        if (!ok) {
+          const message = draftWarning.querySelector('[role="alert"]');
+          const key = state.autosaveConflict ? 'draftConflict' : 'draftWarning';
+          if (draftWarning.hidden || message.dataset.i18n !== key) {
+            message.dataset.i18n = key;
+            message.textContent = t(key);
+            retryDraft.hidden = state.autosaveConflict;
+            // Keep the warning visible even if the edit also announces a successful action.
+            queueMicrotask(() => showToast(t(key)));
+          }
+        }
         draftWarning.hidden = ok;
         if (ok) window.removeEventListener('beforeunload', guardDraft);
         else window.addEventListener('beforeunload', guardDraft);
         return ok;
       }
-      retryDraft.addEventListener('click', () => {
-        if (saveAutosaveNow()) document.querySelector('#zoomInButton')?.focus();
-        else retryDraft.focus();
+      $('#saveDraftGraph').addEventListener('click', exportGraphProject);
+      retryDraft.addEventListener('click', async () => {
+        if (await saveAutosave()) $('#graphScroll').focus({preventScroll:true});
+        else (retryDraft.hidden ? $('#saveDraftGraph') : retryDraft).focus();
+      });
+      window.addEventListener('storage', event => {
+        if (event.key !== PROJECT_STORAGE_KEY && event.key !== null) return;
+        if (state.pendingRecovery || readStorage(PROJECT_STORAGE_KEY) === state.autosaveBase) return;
+        state.autosaveConflict = true;
+        // An idle tab has nothing to rescue. Warn only once this tab has edits.
+        if (state.autosaveTimer || !draftWarning.hidden) reportDraftSave(false);
       });
 
       const GRAPH_SCHEMA_VERSION=4;
@@ -2069,15 +2104,53 @@
       function graphHasAllInputBindings(graph=state.graph){ return graph!==state.graph||inputNodesForGraph(graph).every(node=>Boolean(inputFileBinding(node.id)?.file)); }
       function graphSupportsRuntimeExecution(graph=state.graph){ const count=inputNodesForGraph(graph).length; if(count<=1)return true; return runtimeSupportsMultipleInputs()&&graphHasAllInputBindings(graph); }
       function runtimeExecutionError(graph=state.graph){ const count=inputNodesForGraph(graph).length; if(count<=1)return ''; if(!runtimeSupportsMultipleInputs())return t('errorMultipleGraphInputs'); if(!graphHasAllInputBindings(graph))return t('errorMissingGraphInputFiles'); return ''; }
+      function sanitizeOutputFilename(value){ let name=String(value||'').trim().replace(/[<>:"/\\|?*\x00-\x1F]/g,'-').replace(/[. ]+$/g,'').replace(/\.mp4$/i,''); return `${name.slice(0,116).replace(/[. ]+$/g,'')||'output'}.mp4`; }
+      function deriveOutputFilename(inputName){ const base=String(inputName||'output').replace(/\.[^.]+$/,'').trim()||'output'; return sanitizeOutputFilename(`${base}-filtered.mp4`); }
       function projectEnvelope(graph=state.graph){ return {format:'ffmpeg-filter-builder-graph',formatVersion:1,appVersion:APP_CONFIG.version,savedAt:new Date().toISOString(),graph:clone(migrateGraphToV4(graph)),workspace:{viewport:graphViewportSnapshot(),positions:clone(state.workspace.positions||{})},outputFilename:sanitizeOutputFilename(state.outputFilename)}; }
       function saveAutosaveNow(){
         clearTimeout(state.autosaveTimer);
         state.autosaveTimer = 0;
         if (!state.graph || state.pendingRecovery) return false;
-        return reportDraftSave(writeStorage(PROJECT_STORAGE_KEY,JSON.stringify(projectEnvelope())));
+        try {
+          // Compare the complete saved value, including older projects without a revision.
+          // A storage event may still be queued, and savedAt alone can collide.
+          const next = JSON.stringify(projectEnvelope());
+          if (state.autosaveConflict || localStorage.getItem(PROJECT_STORAGE_KEY) !== state.autosaveBase) {
+            state.autosaveConflict = true;
+            return reportDraftSave(false);
+          }
+          localStorage.setItem(PROJECT_STORAGE_KEY, next);
+          state.autosaveBase = next;
+          state.startingFresh = false;
+          return reportDraftSave(true);
+        } catch {
+          return reportDraftSave(false);
+        }
       }
-      function scheduleAutosave(){ if(state.pendingRecovery)return; clearTimeout(state.autosaveTimer); state.autosaveTimer=setTimeout(saveAutosaveNow,120); }
-      function readStoredProject(){ try { const raw=readStorage(PROJECT_STORAGE_KEY); if(!raw)return null; const parsed=JSON.parse(raw); return parsed?.format==='ffmpeg-filter-builder-graph'&&parsed?.graph?parsed:null; } catch { return null; } }
+      async function saveAutosave(){
+        // Do not replay a queued write after a newer edit or a synchronous pagehide flush.
+        const timer = state.autosaveTimer;
+        const commit = () => timer === state.autosaveTimer && saveAutosaveNow();
+        if (!navigator.locks) return commit();
+        try {
+          return await navigator.locks.request(PROJECT_STORAGE_KEY, commit);
+        } catch {
+          // Some local/offline contexts expose Web Locks but deny requests.
+          return commit();
+        }
+      }
+      function scheduleAutosave({viewportOnly=false}={}){
+        if (state.pendingRecovery || (viewportOnly && (state.startingFresh || state.autosaveConflict))) return;
+        if (state.autosaveConflict) return reportDraftSave(false);
+        clearTimeout(state.autosaveTimer);
+        state.autosaveTimer = setTimeout(saveAutosave, 120);
+      }
+      function readStoredProject(raw){
+        try {
+          const project = JSON.parse(raw);
+          return project?.format === 'ffmpeg-filter-builder-graph' && project.graph ? project : null;
+        } catch { return null; }
+      }
       function nextNodeSequence(graph){ let max=2; for(const node of graph?.nodes||[]){ const m=String(node.id||'').match(/-(\d+)$/); if(m)max=Math.max(max,Number(m[1])||0); } return max+1; }
       function validateProjectGraph(graph){
         try {
@@ -2484,12 +2557,22 @@
         }
         const allSegments=[...video.desktopSegments,...audio.desktopSegments],filterComplex=allSegments.join(';');
         const videoMap=video.outputMap||'0:v',audioMap=audio.outputMap||(isSingleInput?'0:a?':'');
-        const makeDesktopCommand=quote=>{const inputArgs=inputs.map(input=>`${input.inputOptions.length?`${input.inputOptions.join(' ')} `:''}-i ${quote(input.displayName)}`).join(' '),filterArg=filterComplex?` -filter_complex ${quote(filterComplex)}`:''; const audioMapArg=audioMap?` -map ${quote(audioMap)}`:'';return `ffmpeg ${inputArgs}${filterArg} -map ${quote(videoMap)}${audioMapArg} -c:v libx264 -crf 28 -c:a aac -b:a 128k -movflags +faststart ${quote('output.mp4')}`;};
-        const command=makeDesktopCommand(shellQuote),commandPowerShell=makeDesktopCommand(shellQuotePowerShell);
+        const makeDesktopCommand=quote=>{
+          const inputArgs=inputs.map(input=>`${input.inputOptions.length?`${input.inputOptions.join(' ')} `:''}-i ${quote(input.displayName)}`).join(' ');
+          const filterArg=filterComplex?` -filter_complex ${quote(filterComplex)}`:'';
+          const audioMapArg=audioMap?` -map ${quote(audioMap)}`:'';
+          const filename=quote(sanitizeOutputFilename(state.outputFilename));
+          return `ffmpeg ${inputArgs}${filterArg} -map ${quote(videoMap)}${audioMapArg} -c:v libx264 -crf 28 -c:a aac -b:a 128k -movflags +faststart ${filename}`;
+        };
         const runtimeFiles=state.graph.nodes.filter(node=>node.type==='drawText').map(node=>({name:drawTextTextFilePath(node),text:String(node.params?.text||'')})),requestInputs=inputs.map(serializableResolvedInput),mainInputIndex=Math.max(0,inputs.find(input=>input.nodeId===mainInputId)?.index??0);
         const request=isSingleInput?{mode:'single-input',input:inputs[0].virtualPath,inputs:requestInputs,output:'/output.mp4',videoFilter:video.browserFilter,audioFilter:audio.browserFilter,filterComplex:'',videoMap,audioMap,crf:28,audioBitrateKbps:128,runtimeFiles}:{mode:'multi-input',inputs:requestInputs,mainInputIndex,output:'/output.mp4',videoFilter:'',audioFilter:'',filterComplex,videoMap,audioMap,crf:28,audioBitrateKbps:128,runtimeFiles};
         const graphIR={schemaVersion:GRAPH_SCHEMA_VERSION,streamType:'av',mainInputId,inputs:requestInputs.map(input=>({nodeId:input.nodeId,index:input.index,kind:input.kind,videoStream:input.videoStream,audioStream:input.audioStream})),input:requestInputs.find(input=>input.nodeId===mainInputId)||requestInputs[0]||null,nodes:[...video.irNodes,...audio.irNodes],output:{nodeId:outputNode.id,videoLabel:video.outputLabel,videoMap,audioLabel:audio.outputLabel,audioMap},audioSyncRate:inferSyncedVideoSpeedRate(validation)};
-        return {command,commandPowerShell,request,graphIR,videoFilter:isSingleInput?video.browserFilter:video.desktopSegments.join(';'),audioFilter:isSingleInput?audio.browserFilter:audio.desktopSegments.join(';'),filterComplex,outputLabel:video.outputLabel,audioOutputLabel:audio.outputLabel,inputs:requestInputs};
+        // Renaming an export only changes the desktop commands, never the runner or render cache.
+        return {
+          get command(){ return makeDesktopCommand(shellQuote); },
+          get commandPowerShell(){ return makeDesktopCommand(shellQuotePowerShell); },
+          request,graphIR,videoFilter:isSingleInput?video.browserFilter:video.desktopSegments.join(';'),audioFilter:isSingleInput?audio.browserFilter:audio.desktopSegments.join(';'),filterComplex,outputLabel:video.outputLabel,audioOutputLabel:audio.outputLabel,inputs:requestInputs
+        };
       }
       function previewSourceHorizon(outputEnd){
         const validation=state.validation?.valid?state.validation:validateGraph(); const demand=new Map(); const outputNode=state.graph.nodes.find(n=>n.type==='output'); if(!outputNode)return Math.max(.05,outputEnd);
@@ -2639,11 +2722,25 @@
         const validation=state.validation,order=graphDisplayOrder(),positions=ensureWorkspacePositions(order),bounds=graphPositionBounds(positions),canvas=$('#graphCanvas'),zoomLayer=$('#graphZoomLayer');
         state.workspace.graphWidth=bounds.width; state.workspace.graphHeight=bounds.height; canvas.style.width=`${bounds.width}px`; canvas.style.height=`${bounds.height}px`; zoomLayer.style.width=`${bounds.width}px`; zoomLayer.style.height=`${bounds.height}px`;
         const portTop=(ports,index)=>ports.length<=1?100:(ports.length===2?(index===0?66:134):(40+index*(94/(ports.length-1))));
-        const portLabel=(node,direction,port)=>{ const stream=portStreamType(node,direction,port); if(node.type==='input'||node.type==='output')return stream===PORT_TYPES.AUDIO?'AUDIO':'VIDEO'; if((node.type==='split'||node.type==='audioSplit')&&direction==='output')return port.toUpperCase(); if(node.type==='overlay'&&direction==='input')return port==='main'?'MAIN':'OVER'; if(node.type==='audioMix'&&direction==='input')return port.toUpperCase(); return ''; };
+        function portButtons(node,direction,ports){
+          return ports.map((port,index)=>{
+            const top=portTop(ports,index), stream=portStreamType(node,direction,port);
+            const type=t(stream===PORT_TYPES.AUDIO?'audioPort':'videoPort');
+            let label='';
+            if(node.type==='input'||node.type==='output')label=type.toUpperCase();
+            else if((node.type==='split'||node.type==='audioSplit')&&direction==='output')label=port.toUpperCase();
+            else if(node.type==='overlay'&&direction==='input')label=port==='main'?'MAIN':'OVER';
+            else if(node.type==='audioMix'&&direction==='input')label=port.toUpperCase();
+            const name=t(direction==='input'?'inputPort':'outputPort').replace('{type}',type);
+            const description=escapeHtml(label && label!==type.toUpperCase() ? `${name} (${label})` : name);
+            const pending=state.pendingConnection?.nodeId===node.id&&state.pendingConnection.startSide===direction&&state.pendingConnection.portKey===port;
+            const caption=label?`<span class="port-caption ${direction}" style="top:${top}px">${escapeHtml(label)}</span>`:'';
+            return `${caption}<button class="node-port ${direction} ${stream==='audio'?'audio':''}${pending?' pending':''}" style="top:${top}px" type="button" data-port="${direction}" data-port-key="${escapeHtml(port)}" data-stream-type="${stream}" data-node-id="${escapeHtml(node.id)}" title="${description}" aria-label="${description}"></button>`;
+          }).join('');
+        }
         const active=document.activeElement, activeCard=active?.closest?.('#nodeLayer .node-card');
         $('#nodeLayer').innerHTML=order.map(id=>{ const node=nodeById(id),def=NODE_DEFS[node.type],pos=positions[id],selected=state.selectedNodeIds.has(id),hasError=validation.nodeErrors.has(id),inputs=nodeInputPorts(node),outputs=nodeOutputPorts(node);
-          const inputHtml=inputs.map((port,index)=>{const top=portTop(inputs,index),label=portLabel(node,'input',port),stream=portStreamType(node,'input',port),name=stream===PORT_TYPES.AUDIO?t('audioPort'):t('videoPort'),pending=state.pendingConnection?.nodeId===id&&state.pendingConnection?.startSide==='input'&&state.pendingConnection?.portKey===port;return `${label?`<span class="port-caption input" style="top:${top}px">${label}</span>`:''}<button class="node-port input ${stream==='audio'?'audio':''}${pending?' pending':''}" style="top:${top}px" type="button" data-port="input" data-port-key="${escapeHtml(port)}" data-stream-type="${stream}" data-node-id="${escapeHtml(id)}" title="${escapeHtml(label||name)}" aria-label="${escapeHtml(label||name)} input"></button>`;}).join('');
-          const outputHtml=outputs.map((port,index)=>{const top=portTop(outputs,index),label=portLabel(node,'output',port),stream=portStreamType(node,'output',port),name=stream===PORT_TYPES.AUDIO?t('audioPort'):t('videoPort'),pending=state.pendingConnection?.nodeId===id&&state.pendingConnection?.startSide==='output'&&state.pendingConnection?.portKey===port;return `${label?`<span class="port-caption output" style="top:${top}px">${label}</span>`:''}<button class="node-port output ${stream==='audio'?'audio':''}${pending?' pending':''}" style="top:${top}px" type="button" data-port="output" data-port-key="${escapeHtml(port)}" data-stream-type="${stream}" data-node-id="${escapeHtml(id)}" title="${escapeHtml(label||name)}" aria-label="${escapeHtml(label||name)} output"></button>`;}).join('');
+          const inputHtml=portButtons(node,'input',inputs), outputHtml=portButtons(node,'output',outputs);
           const visual=nodeVisualCategory(node),visualClass=visual==='audio'?'node-audio':visual==='branch'?'node-branch':(visual==='input'||visual==='output')?'node-io':visual==='text'?'node-text':'node-video',missingInput=inputNeedsBinding(node);
           const displayTitle=node.type==='input'?inputDisplayTitle(node):(def?.title||node.type),mainBadge=node.type==='input'&&id===graphMainInputId()?'<span class="node-main-badge">MAIN</span>':'',missingBadge=missingInput?`<span class="node-missing-badge">${escapeHtml(t('inputMissingBadge'))}</span>`:'',videoFile=node.type==='input'&&inputExpectedKind(node)==='video'?inputFileBinding(id)?.file:null,videoThumb=videoFile?`<span class="node-video-thumbnail" aria-hidden="true">${videoThumbnailContent(videoFile)}</span>`:'';
           return `<div class="node-card ${visualClass}${selected?' selected':''}${hasError?' error':''}${missingInput?' input-missing':''}" data-node-id="${escapeHtml(id)}" style="left:${pos.x}px;top:${pos.y}px" role="group" aria-label="${escapeHtml(displayTitle)}"><button class="node-select" type="button" aria-pressed="${selected}" aria-label="${escapeHtml(displayTitle)}"></button><div class="node-header"><span class="node-icon">${nodeIconSvg(node)}</span><span class="node-heading"><span class="node-title">${escapeHtml(displayTitle)}</span><span class="node-category">${escapeHtml(nodeCategoryLabel(node))}</span></span>${mainBadge}</div><div class="node-body${videoThumb?' has-video-thumbnail':''}">${videoThumb}<div class="node-summary">${escapeHtml(nodeSummary(node))}</div>${missingBadge}</div>${inputHtml}${outputHtml}</div>`;
@@ -2740,10 +2837,16 @@
         }
         bindDropZone();
       }
+      function renderDesktopCommand(){
+        const {compiled, compilerTab} = state;
+        if (compiled && compilerTab === 'command') {
+          $('#commandCode').textContent = $('#commandShell').value === 'powershell' ? compiled.commandPowerShell : compiled.command;
+        }
+      }
       function renderCompiler(){
         const compiled=state.compiled; const code=$('#commandCode');
         if(!compiled){ code.textContent=state.validation?.errors?.join('\n')||'—'; }
-        else if(state.compilerTab==='command') code.textContent=$('#commandShell').value==='powershell'?compiled.commandPowerShell:compiled.command;
+        else if(state.compilerTab==='command') renderDesktopCommand();
         else { const plan=previewExecutionPlan(); code.textContent=JSON.stringify({graphIR:compiled.graphIR,runnerRequest:previewRunnerRequest(),preview:{requestedStartSeconds:state.previewStart,requestedDurationSeconds:state.previewDuration,playbackStartSeconds:plan.playbackStart,mode:plan.mode}},null,2); }
         $('#compilerOutputTitle').textContent=state.compilerTab==='command'?t('commandTitle'):t('requestTitle'); $('#commandShell').hidden=state.compilerTab!=='command'; $('#desktopFontHint').hidden=state.compilerTab!=='command'||!state.graph.nodes.some(node=>node.type==='drawText');
         document.querySelectorAll('[data-compiler-tab]').forEach(btn=>{const active=btn.dataset.compilerTab===state.compilerTab;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',String(active));});
@@ -2807,8 +2910,8 @@
       function nudgeSelectedNodes(dx,dy){ if(state.rendering||!state.selectedNodeIds.size)return; const ids=[...state.selectedNodeIds].filter(id=>nodeById(id)&&state.workspace.positions[id]); if(!ids.length)return; pushHistory(); for(const id of ids){const pos=state.workspace.positions[id];state.workspace.positions[id]={x:Math.max(20,pos.x+dx),y:Math.max(20,pos.y+dy)};} refreshGraph(); scheduleAutosave(); }
       function deleteSelectedEdge(){ if(!state.selectedEdgeId||state.rendering)return; const id=state.selectedEdgeId; if(!state.graph.edges.some(edge=>edge.id===id))return; pushHistory(); state.graph.edges=state.graph.edges.filter(edge=>edge.id!==id); state.selectedEdgeId=''; markPreviewStale(); refreshGraph(); showToast(t('edgeDeleted')); }
       // Search the insertion column without moving manually positioned nodes.
-      function freeNodePosition(preferred){
-        const occupied=Object.values(state.workspace.positions);
+      function freeNodePosition(preferred, movingId=null){
+        const occupied=Object.entries(state.workspace.positions).filter(([id])=>id!==movingId).map(([,pos])=>pos);
         const fits=({x,y})=>y>=20&&!occupied.some(p=>
           Math.abs(p.x-x)<GRAPH_NODE_WIDTH+50 && Math.abs(p.y-y)<GRAPH_NODE_HEIGHT+32);
         if(fits(preferred))return preferred;
@@ -2822,6 +2925,7 @@
       }
       function revealAddedNode(id){
         const pos=state.workspace.positions[id], view=state.workspace.viewport, box=$('#graphScroll');
+        if(!pos)return;
         const x=pos.x*view.zoom+view.x,y=pos.y*view.zoom+view.y;
         if(x<12||y<12||x+GRAPH_NODE_WIDTH*view.zoom>box.clientWidth-12||y+GRAPH_NODE_HEIGHT*view.zoom>box.clientHeight-12){
           centerGraphOnNode(id,{persist:false});
@@ -2874,26 +2978,117 @@
       async function readImageMeta(file){ return await new Promise(resolve=>{ const image=new Image(),url=URL.createObjectURL(file); image.onload=()=>{const meta={duration:NaN,width:image.naturalWidth||0,height:image.naturalHeight||0};URL.revokeObjectURL(url);resolve(meta);}; image.onerror=()=>{URL.revokeObjectURL(url);resolve({duration:NaN,width:0,height:0});}; image.src=url; }); }
       async function readInputMeta(file,kind){ if(kind==='audio')return readAudioMeta(file); if(kind==='image')return readImageMeta(file); return readVideoMeta(file); }
       function resetMediaOutputs(){ state.fileToken++; clearPreviewCache(); clearFullRender(); clearOutput(); state.previewStart=0; }
-      function placeNewInputNode(id,preferredPosition=null){ if(preferredPosition&&Number.isFinite(Number(preferredPosition.x))&&Number.isFinite(Number(preferredPosition.y))){state.workspace.positions[id]={x:Math.max(20,Number(preferredPosition.x)),y:Math.max(20,Number(preferredPosition.y))};return;} const inputPositions=inputNodesForGraph(state.graph).filter(node=>node.id!==id).map(node=>state.workspace.positions[node.id]).filter(Boolean); if(inputPositions.length){const x=Math.min(...inputPositions.map(pos=>pos.x)),y=Math.max(...inputPositions.map(pos=>pos.y))+184;state.workspace.positions[id]={x:Math.max(20,x),y:Math.max(20,y)};return;} const view=state.workspace.viewport,scroll=$('#graphScroll');state.workspace.positions[id]={x:Math.max(20,(-view.x+(scroll?.clientWidth||650)*.25)/view.zoom-109),y:Math.max(20,(-view.y+(scroll?.clientHeight||420)*.5)/view.zoom-73)}; }
+      function placeNewInputNode(id,position=null){
+        const positions=state.workspace.positions;
+        if(!position && positions[id])return;
+        if(!position || !Number.isFinite(Number(position.x)) || !Number.isFinite(Number(position.y))){
+          const inputs=inputNodesForGraph(state.graph).filter(node=>node.id!==id).map(node=>positions[node.id]).filter(Boolean);
+          const view=state.workspace.viewport, scroll=$('#graphScroll');
+          position=inputs.length
+            ? {x:Math.min(...inputs.map(p=>p.x)), y:Math.max(...inputs.map(p=>p.y))+184}
+            : {x:(-view.x+(scroll?.clientWidth||650)*.25)/view.zoom-GRAPH_NODE_WIDTH/2,
+               y:(-view.y+(scroll?.clientHeight||420)*.5)/view.zoom-GRAPH_NODE_HEIGHT/2};
+        }
+        const preferred={x:Math.max(20,Number(position.x)), y:Math.max(20,Number(position.y))};
+        positions[id]=freeNodePosition(preferred,id);
+      }
+      function reusableVideoInput(kind){
+        const inputs=inputNodesForGraph(state.graph);
+        return kind==='video' && inputs.length===1 && !inputs[0].source && !inputFileBinding(inputs[0].id) ? inputs[0] : null;
+      }
       function addInputNode(kind,{position=null}={}){
         if(!['video','audio','image'].includes(kind)||state.rendering)return false;
-        const inputs=inputNodesForGraph(state.graph),reusable=kind==='video'&&inputs.length===1&&!inputs[0].source&&!inputFileBinding(inputs[0].id)?inputs[0]:null;
+        const reusable=reusableVideoInput(kind);
         pushHistory();
-        if(reusable){reusable.source=sanitizeInputSourceMetadata({kind});placeNewInputNode(reusable.id,position);state.selectedNodeId=reusable.id;state.selectedNodeIds=new Set([reusable.id]);state.selectedEdgeId='';markPreviewStale(false);refreshGraph();scheduleAutosave();showToast(t('inputAdded'));return true;}
-        const id=`input-${state.nextNodeSeq++}`,node=makeInputNode(id,{kind});state.graph.nodes.push(node);if(!graphMainInputId())state.graph.mainInputId=id;placeNewInputNode(id,position);resetMediaOutputs();if(id===graphMainInputId())syncLegacyMainInputState();state.selectedNodeId=id;state.selectedNodeIds=new Set([id]);state.selectedEdgeId='';markPreviewStale(false);refreshGraph();scheduleAutosave();showToast(t('inputAdded'));return true;
+        const id=reusable?.id || `input-${state.nextNodeSeq++}`;
+        if(reusable){
+          reusable.source=sanitizeInputSourceMetadata({kind});
+        }else{
+          state.graph.nodes.push(makeInputNode(id,{kind}));
+          if(!graphMainInputId())state.graph.mainInputId=id;
+          resetMediaOutputs();
+          if(id===graphMainInputId())syncLegacyMainInputState();
+        }
+        placeNewInputNode(id,position);
+        state.selectedNodeId=id;
+        state.selectedNodeIds=new Set([id]);
+        state.selectedEdgeId='';
+        markPreviewStale(false);
+        refreshGraph();
+        revealAddedNode(id);
+        scheduleAutosave();
+        showToast(t('inputAdded'));
+        return true;
       }
-      async function bindInputFile(nodeId,file,expectedKind=inputExpectedKind(nodeById(nodeId)),{history=true,message='inputReplaced'}={}){ const node=nodeById(nodeId),graph=state.graph; if(!node||node.type!=='input'||!file||state.rendering)return false; if(!inputKindMatches(file,expectedKind)){showToast(t('inputFileTypeMismatch'));return false;} const wasMissing=inputNeedsBinding(node),readVersion=beginInputRead(nodeId),meta=await readInputMeta(file,expectedKind); if(!currentInputRead(node,graph,readVersion))return false; invalidateInputRead(nodeId); if(history)pushHistory(); node.source=sourceMetadataFromFile(file,meta); state.inputBindings.set(node.id,{file,meta:clone(meta)}); sanitizeInputEdges(node); resetMediaOutputs(); if(node.id===graphMainInputId()){syncLegacyMainInputState();if(!state.outputFilenameTouched&&expectedKind==='video')state.outputFilename=deriveOutputFilename(file.name);} markPreviewStale(false); state.selectedNodeId=node.id;state.selectedNodeIds=new Set([node.id]);state.selectedEdgeId='';refreshGraph();scheduleAutosave();if(node.id===graphMainInputId())setStatus('ready',t(expectedKind==='video'?'fileReady':'changed'));if(message)showToast(t(wasMissing&&message==='inputReplaced'?'inputRelinked':message));return true; }
-      async function addInputWithFile(kind,file,{position=null,history=true,message='inputAdded'}={}){ if(!file||state.rendering)return false;if(!inputKindMatches(file,kind)){showToast(t('inputFileTypeMismatch'));return false;} const inputs=inputNodesForGraph(state.graph),reusable=kind==='video'&&inputs.length===1&&!inputs[0].source&&!inputFileBinding(inputs[0].id)?inputs[0]:null;if(reusable){if(history)pushHistory();if(position)state.workspace.positions[reusable.id]={x:Math.max(20,Number(position.x)||20),y:Math.max(20,Number(position.y)||20)};return bindInputFile(reusable.id,file,kind,{history:false,message});} const graph=state.graph; pendingRecipeReadVersion++; const meta=await readInputMeta(file,kind);if(state.rendering||state.graph!==graph)return false;if(history)pushHistory();const id=`input-${state.nextNodeSeq++}`,node=makeInputNode(id,sourceMetadataFromFile(file,meta));state.graph.nodes.push(node);state.inputBindings.set(id,{file,meta:clone(meta)});if(!graphMainInputId())state.graph.mainInputId=id;placeNewInputNode(id,position);resetMediaOutputs();if(id===graphMainInputId())syncLegacyMainInputState();state.selectedNodeId=id;state.selectedNodeIds=new Set([id]);state.selectedEdgeId='';markPreviewStale(false);refreshGraph();scheduleAutosave();if(message)showToast(t(message));return true; }
+      async function bindInputFile(nodeId,file,expectedKind=inputExpectedKind(nodeById(nodeId)),{history=true,message='inputReplaced',position=null}={}){ const node=nodeById(nodeId),graph=state.graph; if(!node||node.type!=='input'||!file||state.rendering)return false; if(!inputKindMatches(file,expectedKind)){showToast(t('inputFileTypeMismatch'));return false;} const wasMissing=inputNeedsBinding(node),readVersion=beginInputRead(nodeId),meta=await readInputMeta(file,expectedKind); if(!currentInputRead(node,graph,readVersion))return false; invalidateInputRead(nodeId); if(history)pushHistory(); if(position)placeNewInputNode(nodeId,position); node.source=sourceMetadataFromFile(file,meta); state.inputBindings.set(node.id,{file,meta:clone(meta)}); sanitizeInputEdges(node); resetMediaOutputs(); if(node.id===graphMainInputId()){syncLegacyMainInputState();if(!state.outputFilenameTouched&&expectedKind==='video')state.outputFilename=deriveOutputFilename(file.name);} markPreviewStale(false); state.selectedNodeId=node.id;state.selectedNodeIds=new Set([node.id]);state.selectedEdgeId='';refreshGraph();scheduleAutosave();if(node.id===graphMainInputId())setStatus('ready',t(expectedKind==='video'?'fileReady':'changed'));if(message)showToast(t(wasMissing&&message==='inputReplaced'?'inputRelinked':message));return true; }
+      async function addInputWithFile(kind,file,{position=null,history=true,message='inputAdded'}={}){
+        if(!file||state.rendering)return false;
+        if(!inputKindMatches(file,kind)){showToast(t('inputFileTypeMismatch'));return false;}
+        const reusable=reusableVideoInput(kind);
+        if(reusable)return bindInputFile(reusable.id,file,kind,{history,message,position});
+        const graph=state.graph;
+        pendingRecipeReadVersion++;
+        const meta=await readInputMeta(file,kind);
+        if(state.rendering||state.graph!==graph)return false;
+        if(history)pushHistory();
+        const id=`input-${state.nextNodeSeq++}`,node=makeInputNode(id,sourceMetadataFromFile(file,meta));
+        state.graph.nodes.push(node);
+        state.inputBindings.set(id,{file,meta:clone(meta)});
+        if(!graphMainInputId())state.graph.mainInputId=id;
+        placeNewInputNode(id,position);
+        resetMediaOutputs();
+        if(id===graphMainInputId())syncLegacyMainInputState();
+        state.selectedNodeId=id;
+        state.selectedNodeIds=new Set([id]);
+        state.selectedEdgeId='';
+        markPreviewStale(false);
+        refreshGraph();
+        scheduleAutosave();
+        if(message)showToast(t(message));
+        return true;
+      }
       async function autoRelinkMissingFiles(files,{history=true,select=true}={}){ const candidates=[...(files||[])].filter(file=>Boolean(droppedInputKind(file))),missing=missingInputNodes(),graph=state.graph; if(!candidates.length||!missing.length)return{relinked:0,matchedFiles:new Set(),remaining:missing.length}; const plans=[],reservedFiles=new Set(); for(const node of missing){const file=bestRelinkFile(node,candidates.filter(candidate=>!reservedFiles.has(candidate)));if(file){reservedFiles.add(file);plans.push({node,file,kind:inputExpectedKind(node),version:beginInputRead(node.id)});}} if(!plans.length)return{relinked:0,matchedFiles:new Set(),remaining:missing.length}; const metaByFile=new Map(); for(const plan of plans){if(!metaByFile.has(plan.file))metaByFile.set(plan.file,await readInputMeta(plan.file,plan.kind));} if(state.rendering||state.graph!==graph)return{relinked:0,matchedFiles:new Set(),remaining:missingInputNodes().length}; const valid=plans.filter(plan=>currentInputRead(plan.node,graph,plan.version)&&inputNeedsBinding(plan.node)); if(!valid.length)return{relinked:0,matchedFiles:new Set(),remaining:missingInputNodes().length}; if(history)pushHistory(); const matchedFiles=new Set(); for(const plan of valid){invalidateInputRead(plan.node.id);const meta=metaByFile.get(plan.file);plan.node.source=sourceMetadataFromFile(plan.file,meta);state.inputBindings.set(plan.node.id,{file:plan.file,meta:clone(meta)});sanitizeInputEdges(plan.node);matchedFiles.add(plan.file);} resetMediaOutputs();syncLegacyMainInputState(); if(select){state.selectedNodeId=valid[0].node.id;state.selectedNodeIds=new Set([valid[0].node.id]);state.selectedEdgeId='';} markPreviewStale(false);refreshGraph();scheduleAutosave();return{relinked:valid.length,matchedFiles,remaining:missingInputNodes().length}; }
       async function relinkFilesFromPicker(files){ const result=await autoRelinkMissingFiles(files,{history:true,select:true}); if(!result.relinked){showToast(t('inputRelinkNoMatch'));return result;} showToast(result.remaining?t('inputRelinkBatchPartial').replace('{count}',String(result.relinked)).replace('{remaining}',String(result.remaining)):t('inputRelinkBatchDone').replace('{count}',String(result.relinked))); return result; }
       const PALETTE_DRAG_MIME='application/x-browser-kitty-node';
-      function graphDropPosition(clientX,clientY,index=0){const world=graphPointFromClient(clientX,clientY),column=Math.floor(index/4),row=index%4;return{x:Math.max(20,world.x-GRAPH_NODE_WIDTH/2+column*250),y:Math.max(20,world.y-GRAPH_NODE_HEIGHT/2+row*170)};}
+      function graphDropPosition(clientX,clientY,index=0){const world=graphPointFromClient(clientX,clientY),column=Math.floor(index/4),row=index%4;return{x:Math.max(20,world.x-GRAPH_NODE_WIDTH/2+column*284),y:Math.max(20,world.y-GRAPH_NODE_HEIGHT/2+row*184)};}
       function graphDragHasFiles(event){return Array.from(event.dataTransfer?.types||[]).includes('Files');}
       function graphDragHasPaletteNode(event){return Array.from(event.dataTransfer?.types||[]).includes(PALETTE_DRAG_MIME);}
       function paletteDragPayload(button){if(button?.dataset?.addNode)return `node:${button.dataset.addNode}`;if(button?.dataset?.addInput)return `input:${button.dataset.addInput}`;return '';}
       function handlePaletteNodeDrop(event){if(!graphDragHasPaletteNode(event)||state.rendering)return;event.preventDefault();$('#graphScroll')?.classList.remove('palette-dragover');const payload=event.dataTransfer?.getData(PALETTE_DRAG_MIME)||'',separator=payload.indexOf(':');if(separator<1)return;const kind=payload.slice(0,separator),value=payload.slice(separator+1),position=graphDropPosition(event.clientX,event.clientY);if(kind==='node'&&NODE_DEFS[value])addNode(value,{position});else if(kind==='input')addInputNode(value,{position});}
       function setGraphDropOverlay(show,targetNodeId=''){const overlay=$('#graphDropOverlay');if(overlay)overlay.classList.toggle('show',Boolean(show));document.querySelectorAll('#nodeLayer .node-card.input-drop-target').forEach(card=>card.classList.remove('input-drop-target'));if(show&&targetNodeId){const card=$(`#nodeLayer [data-node-id="${CSS.escape(targetNodeId)}"]`);if(card)card.classList.add('input-drop-target');}}
-      async function handleGraphFileDrop(event){event.preventDefault();state.workspace.fileDragDepth=0;setGraphDropOverlay(false);if(state.rendering)return;const files=[...(event.dataTransfer?.files||[])];if(!files.length)return;const targetCard=event.target.closest?.('.node-card'),targetNode=targetCard?nodeById(targetCard.dataset.nodeId):null;if(files.length===1&&targetNode?.type==='input'&&!inputFileBinding(targetNode.id)){const file=files[0],kind=droppedInputKind(file);if(kind&&kind===inputExpectedKind(targetNode)){await bindInputFile(targetNode.id,file,kind,{history:true,message:'inputReplaced'});return;}if(targetNode)showToast(t('inputFileTypeMismatch'));return;}const relink=await autoRelinkMissingFiles(files,{history:true,select:false});let added=0,skipped=0;for(const file of files){if(relink.matchedFiles.has(file))continue;const kind=droppedInputKind(file);if(!kind){skipped++;continue;}const ok=await addInputWithFile(kind,file,{position:graphDropPosition(event.clientX,event.clientY,added),history:true,message:null});if(ok)added++;else skipped++;}if(relink.relinked&&added)showToast(t('canvasDropRelinkedAdded').replace('{relinked}',String(relink.relinked)).replace('{added}',String(added)));else if(relink.relinked)showToast(t('canvasDropRelinked').replace('{count}',String(relink.relinked)));else if(added&&skipped)showToast(t('canvasDropPartial').replace('{count}',String(added)).replace('{skipped}',String(skipped)));else if(added)showToast(t('canvasDropAdded').replace('{count}',String(added)));else if(skipped)showToast(t('canvasDropUnsupported'));}
+      async function handleGraphFileDrop(event){
+        event.preventDefault();
+        state.workspace.fileDragDepth=0;
+        setGraphDropOverlay(false);
+        if(state.rendering)return;
+        const files=[...(event.dataTransfer?.files||[])];
+        if(!files.length)return;
+        const graph=state.graph;
+        const targetCard=event.target.closest?.('.node-card'),targetNode=targetCard?nodeById(targetCard.dataset.nodeId):null;
+        if(files.length===1&&targetNode?.type==='input'&&!inputFileBinding(targetNode.id)){
+          const file=files[0],kind=droppedInputKind(file);
+          if(kind&&kind===inputExpectedKind(targetNode))await bindInputFile(targetNode.id,file,kind,{history:true,message:'inputReplaced'});
+          else showToast(t('inputFileTypeMismatch'));
+          return;
+        }
+        const relink=await autoRelinkMissingFiles(files,{history:true,select:false});
+        let added=0,skipped=0;
+        for(const file of files){
+          if(state.graph!==graph||state.rendering)return;
+          if(relink.matchedFiles.has(file))continue;
+          const kind=droppedInputKind(file);
+          if(!kind){skipped++;continue;}
+          const ok=await addInputWithFile(kind,file,{position:graphDropPosition(event.clientX,event.clientY,added),history:true,message:null});
+          if(ok)added++;else skipped++;
+        }
+        if(state.graph!==graph||state.rendering)return;
+        if(added)revealAddedNode(state.selectedNodeId);
+        if(relink.relinked&&added)showToast(t('canvasDropRelinkedAdded').replace('{relinked}',String(relink.relinked)).replace('{added}',String(added)));
+        else if(relink.relinked)showToast(t('canvasDropRelinked').replace('{count}',String(relink.relinked)));
+        else if(added&&skipped)showToast(t('canvasDropPartial').replace('{count}',String(added)).replace('{skipped}',String(skipped)));
+        else if(added)showToast(t('canvasDropAdded').replace('{count}',String(added)));
+        else if(skipped)showToast(t('canvasDropUnsupported'));
+      }
       function removeInputFile(nodeId){ const node=nodeById(nodeId);if(!node||node.type!=='input'||state.rendering)return;invalidateInputRead(nodeId);pushHistory();const kind=inputExpectedKind(node);state.inputBindings.delete(node.id);node.source=sanitizeInputSourceMetadata({kind});sanitizeInputEdges(node);resetMediaOutputs();if(node.id===graphMainInputId())syncLegacyMainInputState();markPreviewStale(false);refreshGraph();scheduleAutosave();showToast(t('inputRemoved')); }
       function setMainInput(nodeId){ const node=nodeById(nodeId);if(!node||node.type!=='input'||state.rendering||graphMainInputId()===nodeId)return;pushHistory();state.graph.mainInputId=nodeId;resetMediaOutputs();syncLegacyMainInputState();if(!state.outputFilenameTouched&&state.file)state.outputFilename=deriveOutputFilename(state.file.name);markPreviewStale(false);refreshGraph();scheduleAutosave();showToast(t('mainInputChanged')); }
       function openInputPicker(kind){ const picker=$('#inputAssetPicker');if(!picker||state.rendering)return;state.pendingInputPick={kind};picker.accept=inputAccept(kind);picker.value='';picker.click(); }
@@ -2942,10 +3137,54 @@
         finally { state.rendering=false; state.renderKind=''; state.abortController=null; refreshGraph(); }
       }
       async function saveFullRenderOutput(){ if(!state.fullRenderBlob)return; state.outputFilename=sanitizeOutputFilename($('#outputFilenameInput').value||state.outputFilename); $('#outputFilenameInput').value=state.outputFilename; if(await saveBlob(state.fullRenderBlob,state.outputFilename))showToast(t('outputSaved')); scheduleAutosave(); }
-      function showRecoveryBanner(project){ state.pendingRecovery=project; const banner=$('#recoveryBanner'); if(!banner)return; const saved=project?.savedAt?new Date(project.savedAt):null; $('#recoveryMeta').textContent=saved&&!Number.isNaN(saved.getTime())?`(${saved.toLocaleString()})`:''; banner.classList.add('show'); }
-      function hideRecoveryBanner(){ $('#recoveryBanner')?.classList.remove('show'); state.pendingRecovery=null; }
-      function restoreRecovery(){ const project=state.pendingRecovery;if(!project)return; try {const relinked=applyProjectEnvelope(project);hideRecoveryBanner();const missing=missingInputNodes().length;showToast(missing?t('recoveryRestoredMissing').replace('{count}',String(missing)):relinked?t('recoveryRestoredAutoRelinked').replace('{count}',String(relinked)):t('recoveryRestored'));}catch{removeStorage(PROJECT_STORAGE_KEY);hideRecoveryBanner();showToast(t('graphLoadFailed'));} }
-      function discardRecovery(){ removeStorage(PROJECT_STORAGE_KEY);hideRecoveryBanner();showToast(t('recoveryDiscarded')); }
+      function blockRecoveryDrop(event){
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      function setRecoveryBanner(project){
+        state.pendingRecovery = project;
+        $('#recoveryBanner').classList.toggle('show', Boolean(project));
+        for (const panel of document.querySelectorAll('.editor-grid, #mobileActionBar, .preview-panel, .full-render-panel')) {
+          panel.inert = Boolean(project);
+        }
+        for (const type of ['dragover', 'drop']) {
+          if (project) document.addEventListener(type, blockRecoveryDrop, true);
+          else document.removeEventListener(type, blockRecoveryDrop, true);
+        }
+        if (project) {
+          const saved = new Date(project.savedAt);
+          $('#recoveryMeta').textContent = Number.isNaN(saved.getTime()) ? '' : `(${saved.toLocaleString()})`;
+        } else {
+          $('#graphScroll').focus({preventScroll:true});
+        }
+      }
+      window.addEventListener('pageshow', () => {
+        // Browsers can restore the old scroll position after loading, far below the choices.
+        requestAnimationFrame(() => {
+          if (!state.pendingRecovery) return;
+          window.scrollTo({top:0, behavior:'instant'});
+          $('#recoveryBanner').scrollIntoView({block:'nearest', behavior:'instant'});
+        });
+      });
+      function restoreRecovery(){
+        if (!state.pendingRecovery) return;
+        try {
+          // Restore the latest snapshot even if another tab saved while the banner was open.
+          const raw = readStorage(PROJECT_STORAGE_KEY);
+          const relinked = applyProjectEnvelope(readStoredProject(raw));
+          state.autosaveBase = raw;
+          setRecoveryBanner(null);
+          const missing=missingInputNodes().length;
+          showToast(missing?t('recoveryRestoredMissing').replace('{count}',String(missing)):relinked?t('recoveryRestoredAutoRelinked').replace('{count}',String(relinked)):t('recoveryRestored'));
+        } catch {
+          showToast(t('graphLoadFailed'));
+        }
+      }
+      function discardRecovery(){
+        state.startingFresh = true;
+        setRecoveryBanner(null);
+        showToast(t('recoveryDiscarded'));
+      }
 
       function applyLanguage(){ document.documentElement.lang=state.language; document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n);}); document.querySelectorAll('[data-i18n-label]').forEach(el=>{el.label=t(el.dataset.i18nLabel);}); document.querySelectorAll('[data-i18n-title]').forEach(el=>{el.title=t(el.dataset.i18nTitle);}); document.querySelectorAll('[data-i18n-aria-label]').forEach(el=>{el.setAttribute('aria-label',t(el.dataset.i18nAriaLabel));}); document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder);}); $('#languageButton').textContent=state.language==='ja'?'EN':'JA'; $('#languageButton').title=state.language==='ja'?'英語に切り替え':'Switch to Japanese'; $('#languageButton').setAttribute('aria-label',$('#languageButton').title); document.title=APP_CONFIG.name; $('#brandName').textContent=APP_CONFIG.name;  if(!state.file&&!state.rendering)setStatus('',t('statusWaiting')); if($('#logBox').dataset.empty!=='false'){$('#logBox').textContent=t('logEmpty');$('#logBox').dataset.empty='true';} syncRecipeUi(); syncFullRenderUi(); refreshGraph(); syncGraphSizeButton(); applyPaletteSearch(); }
 
@@ -3000,7 +3239,7 @@
         const pinch=state.workspace.pinch,scroll=$('#graphScroll');if(!pinch||!scroll)return false;const points=pinch.ids.map(id=>state.workspace.touchPoints.get(id));if(points.some(point=>!point))return false;const [a,b]=points,distance=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)),rect=scroll.getBoundingClientRect(),mid={x:(a.x+b.x)/2-rect.left,y:(a.y+b.y)/2-rect.top},zoom=clampGraphZoom(pinch.startZoom*(distance/pinch.startDistance));setGraphViewport({zoom,x:mid.x-pinch.world.x*zoom,y:mid.y-pinch.world.y*zoom},{persist:false});return true;
       }
       function finishTouchPointer(event){
-        if(event.pointerType!=='touch')return;state.workspace.touchPoints.delete(event.pointerId);const pinch=state.workspace.pinch;if(pinch&&pinch.ids.includes(event.pointerId)){state.workspace.pinch=null;$('#graphScroll')?.classList.remove('panning');scheduleAutosave();}
+        if(event.pointerType!=='touch')return;state.workspace.touchPoints.delete(event.pointerId);const pinch=state.workspace.pinch;if(pinch&&pinch.ids.includes(event.pointerId)){state.workspace.pinch=null;$('#graphScroll')?.classList.remove('panning');scheduleAutosave({viewportOnly:true});}
       }
       const TOOLBAR_POPOVERS={recipePopover:'recipeToolbarButton',graphActionsPopover:'graphActionsButton'};
       function syncMobileToolbarPopoverState(){ const mobile=isMobileGraphWorkspace(),open=mobile&&['recipePopover','graphActionsPopover'].some(id=>!$('#'+id)?.hidden); document.body.classList.toggle('mobile-toolbar-popover-open',open); $('#mobilePopoverBackdrop')?.setAttribute('aria-hidden',String(!open)); }
@@ -3056,12 +3295,12 @@
       const graphMinimap=$('#graphMinimap');
       graphMinimap.addEventListener('pointerdown',event=>{
         if(event.button!==0||event.target.closest?.('.minimap-label'))return;event.preventDefault();event.stopPropagation();const nodeTarget=event.target.closest?.('.minimap-node');
-        if(nodeTarget?.dataset.nodeId){selectNode(nodeTarget.dataset.nodeId);centerGraphOnNode(nodeTarget.dataset.nodeId,{persist:false});scheduleAutosave();return;}
+        if(nodeTarget?.dataset.nodeId){selectNode(nodeTarget.dataset.nodeId);centerGraphOnNode(nodeTarget.dataset.nodeId,{persist:false});scheduleAutosave({viewportOnly:true});return;}
         const world=miniMapWorldFromClient(event.clientX,event.clientY);if(!world)return;const visible=graphVisibleWorldRect(),insideViewport=event.target.id==='minimapViewport',center={x:visible.x+visible.width/2,y:visible.y+visible.height/2};
         state.workspace.minimapDrag={pointerId:event.pointerId,offsetX:insideViewport?world.x-center.x:0,offsetY:insideViewport?world.y-center.y:0};graphMinimap.setPointerCapture?.(event.pointerId);centerGraphFromMiniMap(event.clientX,event.clientY,{persist:false,offsetX:state.workspace.minimapDrag.offsetX,offsetY:state.workspace.minimapDrag.offsetY});
       });
       graphMinimap.addEventListener('pointermove',event=>{const drag=state.workspace.minimapDrag;if(drag?.pointerId!==event.pointerId)return;centerGraphFromMiniMap(event.clientX,event.clientY,{persist:false,offsetX:drag.offsetX,offsetY:drag.offsetY});});
-      const finishMiniMapDrag=event=>{if(state.workspace.minimapDrag?.pointerId!==event.pointerId)return;state.workspace.minimapDrag=null;try{graphMinimap.releasePointerCapture?.(event.pointerId);}catch{}scheduleAutosave();};
+      const finishMiniMapDrag=event=>{if(state.workspace.minimapDrag?.pointerId!==event.pointerId)return;state.workspace.minimapDrag=null;try{graphMinimap.releasePointerCapture?.(event.pointerId);}catch{}scheduleAutosave({viewportOnly:true});};
       graphMinimap.addEventListener('pointerup',finishMiniMapDrag);graphMinimap.addEventListener('pointercancel',finishMiniMapDrag);
       graphScroll.addEventListener('pointerdown',event=>{if(event.pointerType!=='touch')return;state.workspace.touchPoints.set(event.pointerId,{x:event.clientX,y:event.clientY});if(state.workspace.touchPoints.size===2){event.preventDefault();startTouchPinch();}},{capture:true});
       graphScroll.addEventListener('pointermove',event=>{if(event.pointerType!=='touch'||!state.workspace.touchPoints.has(event.pointerId))return;state.workspace.touchPoints.set(event.pointerId,{x:event.clientX,y:event.clientY});if(state.workspace.pinch){event.preventDefault();updateTouchPinch();}},{capture:true});
@@ -3077,10 +3316,11 @@
         const panButton=event.button===1||(event.button===0&&(background||graphSpaceHeld)); if(!panButton)return; event.preventDefault(); if(event.button===0&&background&&!graphSpaceHeld){state.selectedNodeIds.clear();state.selectedEdgeId='';renderGraph();renderInspector();} graphScroll.focus({preventScroll:true}); graphScroll.setPointerCapture?.(event.pointerId); state.workspace.pan={pointerId:event.pointerId,startClientX:event.clientX,startClientY:event.clientY,startX:state.workspace.viewport.x,startY:state.workspace.viewport.y}; graphScroll.classList.add('panning');
       });
       graphScroll.addEventListener('pointermove',event=>{ if(state.workspace.pinch)return; const marquee=state.workspace.marquee;if(marquee&&marquee.pointerId===event.pointerId){const rect=graphScroll.getBoundingClientRect();marquee.x=event.clientX-rect.left;marquee.y=event.clientY-rect.top;const left=Math.min(marquee.startX,marquee.x),top=Math.min(marquee.startY,marquee.y),w=Math.abs(marquee.x-marquee.startX),h=Math.abs(marquee.y-marquee.startY),box=$('#selectionMarquee');Object.assign(box.style,{left:`${left}px`,top:`${top}px`,width:`${w}px`,height:`${h}px`});return;} const pan=state.workspace.pan; if(!pan||pan.pointerId!==event.pointerId)return; setGraphViewport({x:pan.startX+event.clientX-pan.startClientX,y:pan.startY+event.clientY-pan.startClientY},{persist:false}); });
-      const endGraphGesture=event=>{ const marquee=state.workspace.marquee;if(marquee&&marquee.pointerId===event.pointerId){const rect=graphScroll.getBoundingClientRect(),left=rect.left+Math.min(marquee.startX,marquee.x),right=rect.left+Math.max(marquee.startX,marquee.x),top=rect.top+Math.min(marquee.startY,marquee.y),bottom=rect.top+Math.max(marquee.startY,marquee.y),ids=[];document.querySelectorAll('#nodeLayer .node-card').forEach(card=>{const r=card.getBoundingClientRect();if(r.right>=left&&r.left<=right&&r.bottom>=top&&r.top<=bottom)ids.push(card.dataset.nodeId);});state.selectedNodeIds=new Set(ids);state.selectedNodeId=ids[ids.length-1]||state.selectedNodeId;state.selectedEdgeId='';state.workspace.marquee=null;const box=$('#selectionMarquee');box.classList.remove('show');box.removeAttribute('style');renderGraph();renderInspector();try{graphScroll.releasePointerCapture?.(event.pointerId);}catch{}return;} const pan=state.workspace.pan; if(!pan||pan.pointerId!==event.pointerId)return; state.workspace.pan=null; graphScroll.classList.remove('panning'); try{graphScroll.releasePointerCapture?.(event.pointerId);}catch{} scheduleAutosave(); };
+      const endGraphGesture=event=>{ const marquee=state.workspace.marquee;if(marquee&&marquee.pointerId===event.pointerId){const rect=graphScroll.getBoundingClientRect(),left=rect.left+Math.min(marquee.startX,marquee.x),right=rect.left+Math.max(marquee.startX,marquee.x),top=rect.top+Math.min(marquee.startY,marquee.y),bottom=rect.top+Math.max(marquee.startY,marquee.y),ids=[];document.querySelectorAll('#nodeLayer .node-card').forEach(card=>{const r=card.getBoundingClientRect();if(r.right>=left&&r.left<=right&&r.bottom>=top&&r.top<=bottom)ids.push(card.dataset.nodeId);});state.selectedNodeIds=new Set(ids);state.selectedNodeId=ids[ids.length-1]||state.selectedNodeId;state.selectedEdgeId='';state.workspace.marquee=null;const box=$('#selectionMarquee');box.classList.remove('show');box.removeAttribute('style');renderGraph();renderInspector();try{graphScroll.releasePointerCapture?.(event.pointerId);}catch{}return;} const pan=state.workspace.pan; if(!pan||pan.pointerId!==event.pointerId)return; state.workspace.pan=null; graphScroll.classList.remove('panning'); try{graphScroll.releasePointerCapture?.(event.pointerId);}catch{} scheduleAutosave({viewportOnly:true}); };
       graphScroll.addEventListener('pointerup',endGraphGesture); graphScroll.addEventListener('pointercancel',endGraphGesture);
       window.addEventListener('keydown',event=>{
-        const active=document.activeElement,tag=active?.tagName?.toLowerCase(),editable=['input','textarea','select'].includes(tag)||active?.isContentEditable,graphFocused=graphScroll.contains(active),primary=event.ctrlKey||event.metaKey; if(document.querySelector('dialog[open]'))return;
+        if (state.pendingRecovery || document.querySelector('dialog[open]')) return;
+        const active=document.activeElement,tag=active?.tagName?.toLowerCase(),editable=['input','textarea','select'].includes(tag)||active?.isContentEditable,graphFocused=graphScroll.contains(active),primary=event.ctrlKey||event.metaKey;
         if(primary&&!event.altKey&&!editable){const key=event.key.toLowerCase();if(key==='z'){event.preventDefault();event.shiftKey?redo():undo();return;}if(key==='y'){event.preventDefault();redo();return;}if(key==='a'&&graphFocused){event.preventDefault();selectAllGraphNodes();return;}}
         if(event.code==='Space'&&!event.target.closest?.('button')&&!editable&&!primary&&!event.altKey&&graphFocused){graphSpaceHeld=true;event.preventDefault();return;}
         if((event.key==='f'||event.key==='F')&&!editable&&!primary&&!event.altKey&&graphFocused){event.preventDefault();fitGraph();return;}
@@ -3090,7 +3330,16 @@
       });
       window.addEventListener('keyup',event=>{if(event.code==='Space')graphSpaceHeld=false;});
       window.addEventListener('resize',()=>{syncMobileWorkspaceMode();applyGraphViewport();renderMiniMap();});
-      $('#nodeLayer').addEventListener('click',event=>{ if(state.workspace.suppressNodeClick){state.workspace.suppressNodeClick=false;return;} if(state.workspace.suppressPortClick){state.workspace.suppressPortClick=false;return;} const port=event.target.closest('[data-port]'); if(port){event.stopPropagation();const id=port.dataset.nodeId,side=port.dataset.port,portKeyValue=port.dataset.portKey,type=port.dataset.streamType||portStreamType(nodeById(id),side,portKeyValue);if(state.pendingConnection){const pending=state.pendingConnection;if(pending.nodeId===id&&pending.startSide===side&&pending.portKey===portKeyValue){state.pendingConnection=null;refreshGraph();return;}const pair=normalizeConnectionPair(pending.nodeId,pending.startSide,pending.portKey,id,side,portKeyValue);if(pair&&canConnectPorts(pair.from,pair.fromPort,pair.to,pair.toPort)){connectNodes(pair.from,pair.fromPort,pair.to,pair.toPort);return;}}state.pendingConnection={nodeId:id,startSide:side,portKey:portKeyValue,type};state.selectedNodeId=id;state.selectedNodeIds=new Set([id]);state.selectedEdgeId='';refreshGraph();return;} const card=event.target.closest('[data-node-id]'); if(card){const id=card.dataset.nodeId,plain=!event.shiftKey&&!event.ctrlKey&&!event.metaKey,now=performance.now(),doubleActivation=plain&&lastPlainNodeClickId===id&&(now-lastPlainNodeClickAt)<=420;if(plain){lastPlainNodeClickId=id;lastPlainNodeClickAt=now;}else{lastPlainNodeClickId='';lastPlainNodeClickAt=0;}if(event.shiftKey)selectConnectedNodes(id);else selectNode(id,{additive:event.ctrlKey||event.metaKey});if(isMobileGraphWorkspace()&&plain)setWorkspaceSidebar('inspector',true);else if(doubleActivation&&$('.editor-grid')?.classList.contains('inspector-collapsed'))setWorkspaceSidebar('inspector',true);} });
+      $('#nodeLayer').addEventListener('click',event=>{
+        // Native button activation by keyboard or assistive technology has no click count.
+        const keyboardActivation=event.detail===0 && event.target.matches('.node-select');
+        if(!keyboardActivation && state.workspace.suppressNodeClick){state.workspace.suppressNodeClick=false;return;}
+        if(!keyboardActivation && state.workspace.suppressPortClick){state.workspace.suppressPortClick=false;return;}
+        const port=event.target.closest('[data-port]'); if(port){event.stopPropagation();const id=port.dataset.nodeId,side=port.dataset.port,portKeyValue=port.dataset.portKey,type=port.dataset.streamType||portStreamType(nodeById(id),side,portKeyValue);if(state.pendingConnection){const pending=state.pendingConnection;if(pending.nodeId===id&&pending.startSide===side&&pending.portKey===portKeyValue){state.pendingConnection=null;refreshGraph();return;}const pair=normalizeConnectionPair(pending.nodeId,pending.startSide,pending.portKey,id,side,portKeyValue);if(pair&&canConnectPorts(pair.from,pair.fromPort,pair.to,pair.toPort)){connectNodes(pair.from,pair.fromPort,pair.to,pair.toPort);return;}}state.pendingConnection={nodeId:id,startSide:side,portKey:portKeyValue,type};state.selectedNodeId=id;state.selectedNodeIds=new Set([id]);state.selectedEdgeId='';refreshGraph();return;} const card=event.target.closest('[data-node-id]'); if(card){const id=card.dataset.nodeId,plain=!event.shiftKey&&!event.ctrlKey&&!event.metaKey,now=performance.now(),doubleActivation=plain&&lastPlainNodeClickId===id&&(now-lastPlainNodeClickAt)<=420;if(plain){lastPlainNodeClickId=id;lastPlainNodeClickAt=now;}else{lastPlainNodeClickId='';lastPlainNodeClickAt=0;}if(event.shiftKey)selectConnectedNodes(id);else selectNode(id,{additive:event.ctrlKey||event.metaKey});
+          if(isMobileGraphWorkspace()&&plain)setWorkspaceSidebar('inspector',true);
+          else if((keyboardActivation&&plain || doubleActivation) && $('.editor-grid')?.classList.contains('inspector-collapsed'))setWorkspaceSidebar('inspector',true);
+        }
+      });
       $('#edgeLayer').addEventListener('click',event=>{ const hit=event.target.closest('[data-edge-id]'); if(hit){event.stopPropagation();selectEdge(hit.dataset.edgeId);} });
       $('#nodeLayer').addEventListener('pointerdown',event=>{
         if(state.rendering||state.workspace.pinch||event.button!==0)return; state.workspace.suppressNodeClick=false; const port=event.target.closest('.node-port');if(port){startConnectionDrag(port,event);return;} const card=event.target.closest('.node-card'); if(!card||event.shiftKey||event.ctrlKey||event.metaKey)return; event.preventDefault(); const id=card.dataset.nodeId;
@@ -3109,7 +3358,17 @@
       document.querySelectorAll('[data-compiler-tab]').forEach(button=>button.addEventListener('click',()=>{state.compilerTab=button.dataset.compilerTab;renderCompiler();}));
       $('#commandShell').addEventListener('change',renderCompiler); $('#copyCommandButton').addEventListener('click',async()=>{const text=$('#commandCode').textContent;try{await navigator.clipboard.writeText(text);showToast(t('copied'));}catch{const range=document.createRange();range.selectNodeContents($('#commandCode'));const sel=getSelection();sel.removeAllRanges();sel.addRange(range);document.execCommand('copy');sel.removeAllRanges();showToast(t('copied'));}});
       $('#previewButton').addEventListener('click',renderPreview); $('#cancelButton').addEventListener('click',()=>state.abortController?.abort());
-      $('#fullRenderButton').addEventListener('click',renderFullVideo); $('#fullRenderCancelButton').addEventListener('click',()=>state.abortController?.abort()); $('#saveOutputButton').addEventListener('click',saveFullRenderOutput); $('#outputFilenameInput').addEventListener('input',event=>{state.outputFilename=event.target.value;state.outputFilenameTouched=true;}); $('#outputFilenameInput').addEventListener('change',event=>{state.outputFilename=sanitizeOutputFilename(event.target.value);event.target.value=state.outputFilename;state.outputFilenameTouched=true;scheduleAutosave();});
+      $('#fullRenderButton').addEventListener('click',renderFullVideo); $('#fullRenderCancelButton').addEventListener('click',()=>state.abortController?.abort()); $('#saveOutputButton').addEventListener('click',saveFullRenderOutput);
+      function updateOutputFilename(event){
+        const field = event.target;
+        if (event.type === 'change') field.value = sanitizeOutputFilename(field.value);
+        state.outputFilename = field.value;
+        state.outputFilenameTouched = true;
+        renderDesktopCommand();
+        scheduleAutosave();
+      }
+      $('#outputFilenameInput').addEventListener('input', updateOutputFilename);
+      $('#outputFilenameInput').addEventListener('change', updateOutputFilename);
       $('#previewStartInput').addEventListener('change',event=>{state.previewStart=clampPreviewStart(event.target.value);state.previewCacheState='';syncPreviewEngineUi();renderCompiler();if(state.file)setStatus('ready',t('changed'));});
       document.querySelectorAll('[data-preview-duration]').forEach(button=>button.addEventListener('click',()=>{state.previewDuration=Number(button.dataset.previewDuration);state.previewCacheState='';syncPreviewEngineUi();renderCompiler();if(state.file)setStatus('ready',t('changed'));}));
       $('#previewVideo').addEventListener('loadedmetadata',event=>{const video=event.currentTarget,shell=$('#previewShell');if(shell) shell.classList.add('has-video');applyPreviewWindow(true);});
@@ -3118,7 +3377,10 @@
       window.addEventListener('pagehide',()=>{invalidatePendingInputReads();if(state.autosaveTimer)saveAutosaveNow();revoke(state.inputUrl);revoke(state.outputUrl);revoke(state.fullRenderUrl);clearPreviewCache();state.runner?.dispose();});
       if(!StandaloneAssets.has(TEXT_FONT_ASSET_ID,TEXT_FONT_LICENSE_ASSET_KEY)) throw new Error('Embedded Draw Text font license is missing.');
       $('#textFontLicense').textContent=StandaloneAssets.text(TEXT_FONT_ASSET_ID,TEXT_FONT_LICENSE_ASSET_KEY);
-      const previousProject=readStoredProject(); if(previousProject)showRecoveryBanner(previousProject); syncRecipeUi(); syncFullRenderUi();
+      state.autosaveBase = readStorage(PROJECT_STORAGE_KEY);
+      const previousProject = readStoredProject(state.autosaveBase);
+      if (previousProject) setRecoveryBanner(previousProject);
+      syncRecipeUi(); syncFullRenderUi();
       syncMobileWorkspaceMode(true); setMiniMapVisible(true); applyLanguage(); $('#metricRuntimeLoad').textContent='—'; $('#metricRender').textContent='—'; setTimeout(()=>appendLog('app',`startup=${Math.round(performance.now()-appStartedAt)}ms variant=${RUNTIME_VARIANT}`),0);
 
     })();

@@ -42,4 +42,11 @@ for (const key of ['recipeTitle','recipeLimitNote','fullRenderTitle','fullRender
   assert.ok(translations.ja[key], `Missing v0.8.0 JA key: ${key}`);
   assert.ok(translations.en[key], `Missing v0.8.0 EN key: ${key}`);
 }
+assert.doesNotMatch(translations.en.drawTextDesc, /[ぁ-んァ-ヿ一-龯]/);
+for (const seconds of [3, 5, 10]) {
+  const key = `preview${seconds}Seconds`;
+  assert.ok(used.has(key));
+  assert.equal(translations.ja[key], `${seconds}秒`);
+  assert.equal(translations.en[key], `${seconds} sec`);
+}
 console.log(`[OK] i18n parity passed (${ja.length} keys, ${used.size} DOM keys).`);

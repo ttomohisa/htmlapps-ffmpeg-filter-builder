@@ -5,7 +5,7 @@ const source = fs.readFileSync(new URL('../src/index.template.html', import.meta
 const app = JSON.parse(fs.readFileSync(new URL('../app.config.json', import.meta.url), 'utf8'));
 const repositoryCheck = fs.readFileSync(new URL('../scripts/check-repository.ps1', import.meta.url), 'utf8');
 
-assert.equal(app.version, '1.2.6', 'Palette / Inspector build must report v1.2.6.');
+assert.equal(app.version, '1.2.7', 'Palette / Inspector build must report v1.2.7.');
 assert.ok(source.includes('id="recipeToolbarButton"'), 'Recipe toolbar button missing.');
 assert.ok(source.includes('id="recipePopover"'), 'Recipe toolbar popover missing.');
 assert.ok(!source.includes('<section class="recipe-panel"'), 'Standalone Recipe page panel must be removed.');
@@ -34,7 +34,7 @@ assert.ok(source.includes('paletteToggle.hidden=paletteOpen'), 'Palette reopen b
 assert.ok(source.includes('inspectorToggle.hidden=inspectorOpen'), 'Inspector reopen button must only show while the Inspector is closed.');
 assert.ok(source.includes("lastPlainNodeClickId"), 'Node double-click tracking is missing.');
 assert.ok(source.includes("doubleActivation=plain&&lastPlainNodeClickId===id"), 'Node double-click must survive node DOM re-rendering.');
-assert.ok(source.includes("doubleActivation&&$('.editor-grid')?.classList.contains('inspector-collapsed')"), 'Node double-click must open the Inspector only while it is hidden.');
+assert.ok(source.includes("doubleActivation) && $('.editor-grid')?.classList.contains('inspector-collapsed')"), 'Desktop activation must check whether the Inspector is hidden.');
 assert.ok(source.includes("setWorkspaceSidebar('inspector',true)"), 'Node double-click must be able to open the Inspector.');
 assert.ok(source.includes('function ensureSelectedNodeVisible()'), 'Inspector viewport compensation missing.');
 assert.ok(source.includes("if(side==='inspector'&&open&&!mobile)ensureSelectedNodeVisible()"), 'Reopening Inspector must keep selected node visible.');

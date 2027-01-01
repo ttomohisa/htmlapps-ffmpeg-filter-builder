@@ -12,7 +12,7 @@ const factory = new Function(`
   const translations = {};
   const t = key => key;
   const clone = value => JSON.parse(JSON.stringify(value));
-  const shellQuote = value => "'" + String(value).replace(/'/g, "'\\\\''") + "'";
+  ${source.match(/const shellQuote = .+;/)[0]}
   ${coreSource}
   return { state, PORT_TYPES, NODE_DEFS, defaultGraph, topologicalOrder, validateGraph, filterForNode, compileGraph };
 `);
@@ -26,6 +26,17 @@ assert.equal(compiled.videoFilter, 'scale=640:-2');
 assert.match(compiled.command, /-filter_complex/);
 assert.match(compiled.command, /\[0:v\]scale=640:-2\[n1v\]/);
 assert.equal(compiled.graphIR.output.videoLabel, 'n1v');
+
+const request = JSON.stringify(compiled.request);
+core.state.outputFilename = "O'Neil $clip";
+assert.ok(compiled.command.endsWith("'O'\\''Neil $clip.mp4'"));
+assert.ok(compiled.commandPowerShell.endsWith("'O''Neil $clip.mp4'"));
+core.state.outputFilename = 'C:\\Users\\me/export.MP4';
+for (const command of [compiled.command, compiled.commandPowerShell]) {
+  assert.ok(command.endsWith("'C--Users-me-export.mp4'"));
+}
+assert.equal(compiled.request.output, '/output.mp4');
+assert.equal(JSON.stringify(compiled.request), request, 'Renaming leaves the browser request intact');
 
 core.state.graph = {
   schemaVersion:1,
